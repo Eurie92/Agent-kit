@@ -30,6 +30,8 @@ const byName = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 export function optionsFor(kind, effort) {
   if (!effort) return {};
   if (kind === 'antigravity' || kind === 'gemini') return { thought_level: effort === 'max' ? 'xhigh' : effort };
+  // Real Codex option id is confirmed in the spike.
+  if (kind === 'codex') return {};
   return { effort };
 }
 
@@ -85,7 +87,7 @@ export function pick(routing, state, role, { available, now = new Date() } = {})
         return result({ target: 'delegate_task', providerInstanceId: id, model: r.model, options: optionsFor(pool.driverKind, r.effort), step: `pool ${r.pool}, account ${i + 1} of ${accounts.length}` });
       }
     }
-    const we = pool.whenEmpty;
+    const we = r.noFallback ? undefined : pool.whenEmpty;
     if (we && (!we.providerInstanceId || free(we.providerInstanceId))) {
       const base = { model: we.models[role], options: optionsFor(we.provider, r.effort), step: `pool ${r.pool} is at its limit; using its whenEmpty account` };
       return result(we.providerInstanceId ? { target: 'delegate_task', providerInstanceId: we.providerInstanceId, ...base } : { target: 'native', ...base });
@@ -96,6 +98,10 @@ export function pick(routing, state, role, { available, now = new Date() } = {})
     }
   } else {
     return result({ target: 'native', model: r.model, options: optionsFor(r.provider, r.effort), step: 'role runs as a native subagent' });
+  }
+
+  if (r.noFallback) {
+    return result({ target: 'none', step: 'every account for this role is spent or unavailable (noFallback)' });
   }
 
   const fb = routing.fallback;

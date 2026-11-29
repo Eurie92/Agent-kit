@@ -83,7 +83,7 @@ function checkExclusions(data, errors) {
 export function fallbackModel(data, role) {
   const fb = data.fallback;
   const r = data.roles?.[role];
-  if (!fb || !r) return undefined;
+  if (!fb || !r || r.noFallback) return undefined;
   if (fb.modelOverrides?.[role]) return fb.modelOverrides[role];
   const we = r.pool ? data.pools?.[r.pool]?.whenEmpty : undefined;
   if (we?.models?.[role] && we.provider === fb.provider) return we.models[role];
@@ -91,7 +91,7 @@ export function fallbackModel(data, role) {
 }
 
 // Pools: every role names a pool that exists, its providerInstanceId is in that pool, the pool's
-// whenEmpty has a model for it, and the top-level fallback can run every worker role.
+// whenEmpty has a model for it, and the top-level fallback can run every worker role (unless noFallback).
 function checkPools(data, errors) {
   const pools = typeOf(data.pools) === 'object' ? data.pools : {};
   for (const [role, r] of Object.entries(data.roles ?? {})) {
@@ -104,12 +104,19 @@ function checkPools(data, errors) {
         if (r.providerInstanceId && Array.isArray(pool.accounts) && !pool.accounts.includes(r.providerInstanceId)) {
           errors.push(`roles.${role}.providerInstanceId: "${r.providerInstanceId}" is not in pools.${r.pool}.accounts`);
         }
-        if (pool.whenEmpty && !pool.whenEmpty.models?.[role]) {
+        if (pool.whenEmpty && !r.noFallback && !pool.whenEmpty.models?.[role]) {
           errors.push(`pools.${r.pool}.whenEmpty.models: missing a model for role "${role}"`);
+        }
+        if (pool.whenEmpty && r.noFallback && pool.whenEmpty.models?.[role]) {
+          errors.push(`pools.${r.pool}.whenEmpty.models.${role}: not allowed when roles.${role}.noFallback is true`);
         }
       }
     }
-    if (role !== 'lead' && data.fallback && fallbackModel(data, role) === undefined) {
+    if (r.noFallback) {
+      if (data.fallback?.modelOverrides?.[role]) {
+        errors.push(`fallback.modelOverrides.${role}: not allowed when roles.${role}.noFallback is true`);
+      }
+    } else if (role !== 'lead' && data.fallback && fallbackModel(data, role) === undefined) {
       errors.push(`fallback: no ${data.fallback.provider} model for role "${role}"; add fallback.modelOverrides.${role}`);
     }
   }

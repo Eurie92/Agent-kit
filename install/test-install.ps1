@@ -9,6 +9,7 @@ $Root = Join-Path ([IO.Path]::GetTempPath()) ("agent-kit-test-" + [guid]::NewGui
 New-Item -ItemType Directory -Force $Root | Out-Null
 $realHome = $env:USERPROFILE
 $realT3Home = $env:T3CODE_HOME
+$realT3NoirHome = $env:T3NOIR_HOME
 $script:pass = 0
 $script:fail = 0
 
@@ -19,19 +20,21 @@ function Check([string]$Name, [bool]$Ok, $Out = $null) {
     if ($Out) { $Out | ForEach-Object { Write-Host "       $_" } }
   }
 }
-function Run-Installer([string]$KitDir, [string]$HomeDir, [string[]]$More = @(), [string]$T3Home = '') {
+function Run-Installer([string]$KitDir, [string]$HomeDir, [string[]]$More = @(), [string]$T3Home = '', [string]$T3NoirHome = '') {
   $env:USERPROFILE = $HomeDir
   $env:T3CODE_HOME = $T3Home
+  $env:T3NOIR_HOME = $T3NoirHome
   try {
     $out = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $KitDir 'install\install.ps1') @More 2>&1 | ForEach-Object { "$_" }
     return @{ Out = @($out); Code = $LASTEXITCODE; Text = ($out -join "`n") }
   } finally {
     $env:USERPROFILE = $realHome
     $env:T3CODE_HOME = $realT3Home
+    $env:T3NOIR_HOME = $realT3NoirHome
   }
 }
 function New-Kit([string]$Dir, [switch]$NoLocal) {
-  foreach ($d in 'install', 'rules', 'skills', 'templates') { Copy-Item (Join-Path $Repo $d) (Join-Path $Dir $d) -Recurse }
+  foreach ($d in 'install', 'rules', 'skills', 'templates', 'tools') { Copy-Item (Join-Path $Repo $d) (Join-Path $Dir $d) -Recurse }
   if (-not $NoLocal) {
     New-Item -ItemType Directory (Join-Path $Dir 'local') | Out-Null
     [IO.File]::WriteAllText((Join-Path $Dir 'local\MODELS.md'), "# Model routing (test)`n")
@@ -153,43 +156,126 @@ try {
   $r = Run-Installer $kit $h @('-Uninstall')
   Check 'uninstall again: Nothing to change' ($r.Text -match 'Nothing to change') $r.Out
 
-  # Bot templates (T3CODE_HOME)
+  # Bot templates (both T3CODE_HOME and T3NOIR_HOME, live bots untouched, crew.json rendering)
   $ht3 = New-Home 'h-t3'
   $t3Existing = Join-Path $ht3 't3'
+  $t3NoirExisting = Join-Path $ht3 't3noir'
   $otherBotDir = Join-Path $t3Existing 'bots\other-bot'
+  $liveCodeSoul = Join-Path $ht3 't3-bots\x\SOUL.md'
+  $liveNoirSoul = Join-Path $ht3 't3noir-bots\x\SOUL.md'
   New-Item -ItemType Directory -Force $otherBotDir | Out-Null
+  New-Item -ItemType Directory -Force $t3NoirExisting | Out-Null
+  New-Item -ItemType Directory -Force (Split-Path $liveCodeSoul) | Out-Null
+  New-Item -ItemType Directory -Force (Split-Path $liveNoirSoul) | Out-Null
   [IO.File]::WriteAllText((Join-Path $otherBotDir 'SOUL.md'), "keep`n")
-  $r = Run-Installer $kit $ht3 @('-Harness', 'claude', '-DryRun') -T3Home $t3Existing
-  Check 't3 dry run: exit 0 and writes nothing' ($r.Code -eq 0 -and $r.Text -match 'Dry run: ' -and -not (Test-Path (Join-Path $t3Existing 'bots\templates'))) $r.Out
-  $r = Run-Installer $kit $ht3 @('-Harness', 'claude') -T3Home $t3Existing
-  Check 't3 install: exit 0' ($r.Code -eq 0) $r.Out
-  $allMatch = $true
-  foreach ($b in 'saver', 'reviewer', 'shipper', 'client-update') {
-    $dst = Join-Path $t3Existing "bots\templates\kit-$b\template.json"
-    $src = Join-Path $kit "templates\bots\starters\$b\template.json"
-    if (-not (Test-Path $dst) -or (Compare-Object ([IO.File]::ReadAllBytes($dst)) ([IO.File]::ReadAllBytes($src))) -ne $null) {
-      $allMatch = $false
+  [IO.File]::WriteAllText($liveCodeSoul, "live code soul`n")
+  [IO.File]::WriteAllText($liveNoirSoul, "live noir soul`n")
+
+  $r = Run-Installer $kit $ht3 @('-Harness', 'claude', '-DryRun') -T3Home $t3Existing -T3NoirHome $t3NoirExisting
+  Check 't3 dry run: exit 0, lists both homes and writes nothing' ($r.Code -eq 0 -and $r.Text -match 'Dry run: ' -and $r.Text.Contains((Join-Path $t3Existing 'bots\templates\kit-saver\template.json')) -and $r.Text.Contains((Join-Path $t3NoirExisting 'bots\templates\kit-saver\template.json')) -and -not (Test-Path (Join-Path $t3Existing 'bots\templates')) -and -not (Test-Path (Join-Path $t3NoirExisting 'bots\templates'))) $r.Out
+
+  $kitCrew = New-Kit (Join-Path $Root 'kit-crew')
+  [IO.File]::WriteAllText((Join-Path $kitCrew 'templates\bots\bots-core.md'), "# Core`nCORE_RULE_MARKER`n")
+  [IO.File]::WriteAllText((Join-Path $kitCrew 'templates\bots\dod.md'), "# DoD`nDOD_RULE_MARKER`n")
+  $crewJson = @'
+{
+  "version": 1,
+  "defaults": { "replyLanguage": "en", "paused": true, "fullAccess": false, "autoMerge": false },
+  "bots": [
+    {
+      "template": "kit-saver",
+      "name": "Night Saver",
+      "projects": ["~/Dev/app-one"],
+      "schedules": { "Nightly state save": { "timeOfDay": "23:15" } },
+      "picture": { "kind": "emoji", "emoji": "S", "tile": "slate" },
+      "soulExtra": "SOUL_EXTRA_MARKER"
+    },
+    {
+      "template": "kit-reviewer",
+      "name": "Reviewer",
+      "projects": ["~/Dev/app-one"],
+      "schedules": { "Diff and PR review": { "everyMinutes": 45 } }
+    },
+    {
+      "template": "kit-client-update",
+      "name": "Client update",
+      "projects": ["~/Dev/app-one"],
+      "schedules": { "Weekday client update": { "off": true } }
+    }
+  ],
+  "crews": []
+}
+'@
+  [IO.File]::WriteAllText((Join-Path $kitCrew 'local\crew.json'), $crewJson)
+
+  $r = Run-Installer $kitCrew $ht3 @('-Harness', 'claude') -T3Home $t3Existing -T3NoirHome $t3NoirExisting
+  Check 't3 both homes install: exit 0' ($r.Code -eq 0) $r.Out
+  $starters = @(Get-ChildItem (Join-Path $kitCrew 'templates\bots\starters') -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'template.json') } | ForEach-Object { $_.Name })
+  $bothOk = $true
+  foreach ($b in $starters) {
+    $d1 = Join-Path $t3Existing "bots\templates\kit-$b\template.json"
+    $d2 = Join-Path $t3NoirExisting "bots\templates\kit-$b\template.json"
+    if (-not (Test-Path $d1) -or -not (Test-Path $d2) -or (Compare-Object ([IO.File]::ReadAllBytes($d1)) ([IO.File]::ReadAllBytes($d2))) -ne $null) {
+      $bothOk = $false
     }
   }
-  Check 't3 install: 4 template.json files byte-identical' $allMatch $r.Out
-  $r = Run-Installer $kit $ht3 @('-Harness', 'claude') -T3Home $t3Existing
+  Check 't3 both homes: all starters written identically to both' $bothOk $r.Out
+
+  $saverBytes = [IO.File]::ReadAllBytes((Join-Path $t3NoirExisting 'bots\templates\kit-saver\template.json'))
+  $saverRaw = [IO.File]::ReadAllText((Join-Path $t3NoirExisting 'bots\templates\kit-saver\template.json'))
+  $saverObj = $saverRaw | ConvertFrom-Json
+  $revObj = ([IO.File]::ReadAllText((Join-Path $t3NoirExisting 'bots\templates\kit-reviewer\template.json'))) | ConvertFrom-Json
+  $shipObj = ([IO.File]::ReadAllText((Join-Path $t3NoirExisting 'bots\templates\kit-shipper\template.json'))) | ConvertFrom-Json
+  $cuObj = ([IO.File]::ReadAllText((Join-Path $t3NoirExisting 'bots\templates\kit-client-update\template.json'))) | ConvertFrom-Json
+  $noBomLf = -not ($saverBytes.Length -ge 3 -and $saverBytes[0] -eq 0xEF -and $saverBytes[1] -eq 0xBB -and $saverBytes[2] -eq 0xBF) -and -not $saverRaw.Contains("`r")
+  $saverNightly = @($saverObj.schedules | Where-Object { $_.title -eq 'Nightly state save' }) | Select-Object -First 1
+  Check 't3 render: UTF-8 without BOM and LF only' $noBomLf
+  Check 't3 render: crew name, timeOfDay, picture, soulExtra applied without unknown keys' ($saverObj.name -eq 'Night Saver' -and $saverNightly -and $saverNightly.schedule.type -eq 'fixed_time' -and $saverNightly.schedule.timeOfDay -eq '23:15' -and $saverObj.picture.kind -eq 'emoji' -and $saverObj.picture.emoji -eq 'S' -and $saverObj.soul.Contains('SOUL_EXTRA_MARKER') -and -not ($saverObj.PSObject.Properties.Name -contains 'projects') -and -not ($saverObj.PSObject.Properties.Name -contains 'soulExtra'))
+  Check 't3 render: crew everyMinutes -> interval everyMs' ($revObj.schedules[0].schedule.type -eq 'interval' -and $revObj.schedules[0].schedule.everyMs -eq 2700000)
+  Check 't3 render: crew off:true drops schedule' (@($cuObj.schedules).Count -eq 0)
+  Check 't3 render: bots-core in all, dod in reviewer/shipper only' ($saverObj.agents.Contains('CORE_RULE_MARKER') -and -not $saverObj.agents.Contains('DOD_RULE_MARKER') -and $cuObj.agents.Contains('CORE_RULE_MARKER') -and -not $cuObj.agents.Contains('DOD_RULE_MARKER') -and $revObj.agents.Contains('CORE_RULE_MARKER') -and $revObj.agents.Contains('DOD_RULE_MARKER') -and $shipObj.agents.Contains('CORE_RULE_MARKER') -and $shipObj.agents.Contains('DOD_RULE_MARKER'))
+  Check 't3 live bot folders unchanged after install' (([IO.File]::ReadAllText($liveCodeSoul).Trim() -eq 'live code soul') -and ([IO.File]::ReadAllText($liveNoirSoul).Trim() -eq 'live noir soul'))
+
+  $r = Run-Installer $kitCrew $ht3 @('-Harness', 'claude') -T3Home $t3Existing -T3NoirHome $t3NoirExisting
   Check 't3 second run: Nothing to change' ($r.Code -eq 0 -and $r.Text -match 'Nothing to change') $r.Out
+
   $saverDst = Join-Path $t3Existing 'bots\templates\kit-saver\template.json'
   [IO.File]::WriteAllText($saverDst, "{`"bad`":true}`n")
-  $r = Run-Installer $kit $ht3 @('-Harness', 'claude') -T3Home $t3Existing
-  $saverSrc = Join-Path $kit 'templates\bots\starters\saver\template.json'
-  Check 't3 overwrite: updated and backed up' ($r.Code -eq 0 -and $r.Text -match 'update\s+.*kit-saver' -and (Compare-Object ([IO.File]::ReadAllBytes($saverDst)) ([IO.File]::ReadAllBytes($saverSrc))) -eq $null) $r.Out
-  $r = Run-Installer $kit $ht3 @('-Harness', 'claude', '-Uninstall') -T3Home $t3Existing
-  Check 't3 uninstall: removes kit-* and empty templates dir' ($r.Code -eq 0 -and -not (Test-Path (Join-Path $t3Existing 'bots\templates'))) $r.Out
-  Check 't3 uninstall: leaves unrelated bots/ folder alone' ((Test-Path (Join-Path $otherBotDir 'SOUL.md')) -and [IO.File]::ReadAllText((Join-Path $otherBotDir 'SOUL.md')).Trim() -eq 'keep')
+  $r = Run-Installer $kitCrew $ht3 @('-Harness', 'claude') -T3Home $t3Existing -T3NoirHome $t3NoirExisting
+  Check 't3 overwrite: updated and backed up' ($r.Code -eq 0 -and $r.Text -match 'update\s+.*kit-saver' -and (([IO.File]::ReadAllText($saverDst) | ConvertFrom-Json).name -eq 'Night Saver')) $r.Out
+
+  $r = Run-Installer $kitCrew $ht3 @('-Harness', 'claude', '-Uninstall') -T3Home $t3Existing -T3NoirHome $t3NoirExisting
+  Check 't3 uninstall: removes kit-* from both homes' ($r.Code -eq 0 -and -not (Test-Path (Join-Path $t3Existing 'bots\templates')) -and -not (Test-Path (Join-Path $t3NoirExisting 'bots\templates'))) $r.Out
+  Check 't3 uninstall: leaves unrelated and live bots alone' ((Test-Path (Join-Path $otherBotDir 'SOUL.md')) -and [IO.File]::ReadAllText((Join-Path $otherBotDir 'SOUL.md')).Trim() -eq 'keep' -and [IO.File]::ReadAllText($liveCodeSoul).Trim() -eq 'live code soul' -and [IO.File]::ReadAllText($liveNoirSoul).Trim() -eq 'live noir soul')
+
+  # Only one home when T3NOIR_HOME is missing
+  $ht3One = New-Home 'h-t3-one'
+  $t3One = Join-Path $Root 't3-one-only'
+  $t3NoirMissing = Join-Path $Root 't3-noir-missing'
+  New-Item -ItemType Directory -Force $t3One | Out-Null
+  $r = Run-Installer $kitCrew $ht3One @('-Harness', 'claude') -T3Home $t3One -T3NoirHome $t3NoirMissing
+  Check 't3noir missing: installs to T3CODE_HOME only and creates nothing for T3NOIR' ($r.Code -eq 0 -and (Test-Path (Join-Path $t3One 'bots\templates\kit-saver\template.json')) -and -not (Test-Path $t3NoirMissing) -and $r.Text -match 'T3 Noir not found') $r.Out
+
+  # Missing bots-core.md and dod.md emit one-line notes and still install
+  $kitNoNotes = New-Kit (Join-Path $Root 'kit-no-notes')
+  foreach ($nf in 'templates\bots\bots-core.md', 'templates\bots\dod.md') {
+    $np = Join-Path $kitNoNotes $nf
+    if (Test-Path $np) { Remove-Item $np -Force }
+  }
+  $ht3NoNotes = New-Home 'h-t3-nonotes'
+  $t3NoNotes = Join-Path $Root 't3-nonotes'
+  New-Item -ItemType Directory -Force $t3NoNotes | Out-Null
+  $r = Run-Installer $kitNoNotes $ht3NoNotes @('-Harness', 'claude') -T3Home $t3NoNotes -T3NoirHome $t3NoirMissing
+  Check 't3 missing core/dod: prints notes and installs' ($r.Code -eq 0 -and $r.Text -match 'bots-core\.md not found' -and $r.Text -match 'dod\.md not found' -and (Test-Path (Join-Path $t3NoNotes 'bots\templates\kit-saver\template.json'))) $r.Out
 
   $ht3Missing = New-Home 'h-t3-missing'
   $t3Missing = Join-Path $Root 't3-missing'
-  $r = Run-Installer $kit $ht3Missing @('-Harness', 'claude') -T3Home $t3Missing
-  Check 't3 missing home: exit 0, skipped and creates nothing' ($r.Code -eq 0 -and $r.Text -match 'bot templates skipped' -and -not (Test-Path $t3Missing)) $r.Out
+  $r = Run-Installer $kit $ht3Missing @('-Harness', 'claude') -T3Home $t3Missing -T3NoirHome $t3NoirMissing
+  Check 't3 missing both homes: exit 0, skipped and creates nothing' ($r.Code -eq 0 -and $r.Text -match 'bot templates skipped' -and -not (Test-Path $t3Missing) -and -not (Test-Path $t3NoirMissing)) $r.Out
 } finally {
   $env:USERPROFILE = $realHome
   $env:T3CODE_HOME = $realT3Home
+  $env:T3NOIR_HOME = $realT3NoirHome
   cmd /c rmdir /s /q "$Root" 2>$null
 }
 Write-Host ""

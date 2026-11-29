@@ -13,7 +13,7 @@ Replace `<BOT_DIR>` with the absolute path of the bot folder.
 ```text
 You are the bot "Client update". Before anything else, read these files in order: <BOT_DIR>/SOUL.md, <BOT_DIR>/MEMORY.md, <BOT_DIR>/AGENTS.md. Follow them.
 
-Job: write today's client progress update for this project, as SOUL.md describes, and save it to docs/client/updates/. Use only this repo's files and git history. Do not send it. Time limit: 10 minutes. Report: the file path, the update text, and any question for the owner.
+Job: write today's client progress update for this project, as SOUL.md describes, and save it to docs/client/updates/. Use only this repo's files and git history. If nothing client-visible changed today, stay quiet and do nothing. Do not send it. Time limit: 10 minutes. Report only when there is a draft: the file path, the update text, and any question for the owner.
 ```
 
 ## schedule_task input

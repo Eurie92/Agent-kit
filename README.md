@@ -59,7 +59,9 @@ git clone https://github.com/Eurie92/Agent-kit "$HOME\Desktop\Agent-kit"
 cd "$HOME\Desktop\Agent-kit"
 mkdir local
 copy rules\MODELS.example.md local\MODELS.md   # edit: pick a preset, set your models
-copy rulesouting.example.json localouting.json   # optional: same routing for tools; keep in sync with MODELS.md
+copy rules
+outing.example.json local
+outing.json   # optional: same routing for tools; keep in sync with MODELS.md
 notepad local\PREFS.md                          # chat style and personal rules (format in skills/setup/SKILL.md)
 powershell -ExecutionPolicy Bypass -File install\install.ps1 -DryRun   # preview
 powershell -ExecutionPolicy Bypass -File install\install.ps1           # install
@@ -156,7 +158,14 @@ Say `bot` when you want an agent that works without being asked each time: a nig
 
 - **Lite** runs on stock T3 Code: a scheduled task whose prompt loads the bot folder. No fork needed.
 - **Full** is a Settings → Bots feature in a private T3 Code fork. It is not in this kit, and any build you share must be rebranded away from "T3 Code".
-- Safe defaults: owner only, Ask first, no outward action without your "yes", a kill switch you test. Four starters are in `templates/bots/starters/`: `saver`, `reviewer`, `shipper`, `client-update`.
+- Safe defaults: owner only, Ask first, no outward action without your "yes", a kill switch you test. Every bot starts paused with schedules off.
+- **14 starters** in `templates/bots/starters/`: Manager, Reviewer, CI fixer, Bug hunter, Shipper, Saver, Janitor, Client update, Deps, Guard, and the crew roles Fixer, Tester, Researcher and Improver (opt-in).
+- **Set it all up at once.** `setup` asks which bots each project wants and writes git-ignored `local/crew.json`; the installer renders the templates into T3 Code and T3 Noir.
+- **Work like a team.** `rules/BOTS.md` holds the stages with owners and gates, one Definition of Done, bot manners (quiet when green, one comment per PR) and crew rules.
+
+## Images
+
+Optional. App icons, logos, illustrations and mascots go to the `image` role: a Codex child signed in with ChatGPT. It never falls back to another model; without Codex, the lead leaves a marked placeholder. Files land in `assets/images/`, with every prompt logged in `assets/images/PROMPTS.md`. Small UI icons come from the project's icon library. Turn it on with `setup`; sizes and rules are in `skills/standards/visual-assets.md`.
 
 See `skills/bots/SKILL.md`.
 

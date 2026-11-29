@@ -1,0 +1,62 @@
+{
+  "$schema": "../schemas/crew.schema.json",
+  "version": 1,
+  "defaults": {
+    "replyLanguage": "en",
+    "paused": true,
+    "fullAccess": false,
+    "autoMerge": false
+  },
+  "bots": [
+    {
+      "template": "kit-saver",
+      "name": "Saver",
+      "projects": ["~/Dev/example-app"],
+      "schedules": {
+        "Nightly state save": { "timeOfDay": "22:00" }
+      },
+      "picture": { "kind": "mascot", "mascot": "squirrel", "tile": "meadow" },
+      "soulExtra": ""
+    },
+    {
+      "template": "kit-reviewer",
+      "name": "Reviewer",
+      "projects": ["~/Dev/example-app"],
+      "schedules": {
+        "Diff and PR review": { "everyMinutes": 120 }
+      },
+      "picture": { "kind": "mascot", "mascot": "cat", "tile": "peach" }
+    },
+    {
+      "template": "kit-guard",
+      "name": "Guard",
+      "projects": ["~/Dev/example-app"],
+      "schedules": {
+        "Weekday security scan": { "timeOfDay": "08:30" }
+      }
+    },
+    {
+      "template": "kit-deps",
+      "name": "Deps",
+      "projects": ["~/Dev/example-app"],
+      "schedules": {
+        "Weekly dependency updates": { "off": true }
+      }
+    }
+  ],
+  "crews": [
+    {
+      "project": "~/Dev/example-app",
+      "roles": {
+        "manager": "lead",
+        "fixer": "implementation",
+        "tester": "bulk",
+        "reviewer": "auditor",
+        "researcher": "researcher",
+        "secretary": "saver-bot",
+        "improver": "off"
+      },
+      "maxActive": 3
+    }
+  ]
+}

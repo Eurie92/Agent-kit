@@ -3,6 +3,17 @@
 All notable changes to this kit. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Added (v0.7.0, bots like a real team)
+- `rules/BOTS.md`: rules for bots and crews: outward stop list, handoffs, Improver loop, memory, images and untrusted text, limits, 9 stages with owners and gates, a 12-item Definition of Done, bot manners and crew rules. GLOBAL §13 "Bots and crew" points to it; the `feature` and `ship` skills use its Definition of Done.
+- Image route: optional `image` routing role (Codex, ChatGPT sign-in) with `noFallback`, so images never fall back to another model. GLOBAL §4 explains it; `next-account.mjs` and `validate-routing.mjs` honor it, with tests. New `skills/standards/visual-assets.md` (app icons, adaptive icons, manifest icons, favicons, WCAG 2.2 1.1.1 and 1.4.11, provenance).
+- `local/crew.json`: which bots and crews each project wants. New `schemas/crew.schema.json`, `rules/crew.example.json`, `tools/validate-crew.mjs` and its test, run by `tools/check.sh`.
+- 14 kit bot starters (Manager, Reviewer, CI fixer, Bug hunter, Shipper, Saver, Janitor, Client update, Deps, Guard, Fixer, Tester, Researcher, Improver), all paused with schedules off; the installer renders them into T3 Code and T3 Noir.
+- `setup`: optional image route and bots questions, scanner install offer, and the Codex `image_generation` check.
+- Kit `AGENTS.md` and `docs/STATE.md`; standards entries for Definition of Done, code review, trunk-based development, DORA, blameless postmortems, grouped dependency updates and multi-agent design.
+
+### Changed
+- D16: Codex is on for the `image` role only. `bots` skill v3: crew setup, image section, 14-starter table.
+
 ### Changed
 - GLOBAL §1: agents reply in English by default, even when the user writes in another language, and switch only when the user asks. The rule covers the lead, workers and bots. `setup` states the default when it asks for the chat language.
 

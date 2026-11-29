@@ -82,6 +82,11 @@ expect('rejects angle brackets in soul', () => {
   return r.code === 1 && r.out.includes('"<" or ">"') ? '' : JSON.stringify(r);
 });
 
+expect('rejects a mascot or tile the fork does not ship', () => {
+  const r = runDir((d) => { d.picture = { kind: 'mascot', mascot: 'hound', tile: 'coral' }; return d; });
+  return r.code === 1 && r.out.includes('picture.mascot must be one of') && r.out.includes('picture.tile must be one of') ? '' : JSON.stringify(r);
+});
+
 expect('rejects bad needs, level, skills, picture.kind', () => {
   const r = runDir((d) => {
     d.needs = 'slack';
@@ -96,6 +101,38 @@ expect('rejects bad needs, level, skills, picture.kind', () => {
     && r.out.includes('skills must be an array of strings')
     && r.out.includes('picture.kind must be one of');
   return ok ? '' : JSON.stringify(r);
+});
+
+expect('rejects non-boolean allProjects and docsOnly', () => {
+  const r = runDir((d) => {
+    d.allProjects = 'yes';
+    d.docsOnly = 1;
+    return d;
+  });
+  const ok = r.code === 1
+    && r.out.includes('allProjects must be a boolean')
+    && r.out.includes('docsOnly must be a boolean');
+  return ok ? '' : JSON.stringify(r);
+});
+
+expect('validates new starters (guard, deps, manager) and all 14 shipped starters', () => {
+  const startersDir = join(kit, 'templates', 'bots', 'starters');
+  const out = execFileSync(process.execPath, [validator, startersDir], { encoding: 'utf8' });
+  if (!out.includes('(14 bot template(s))')) return `expected 14 starters, got: ${out}`;
+  for (const name of ['guard', 'deps', 'manager']) {
+    const data = JSON.parse(readFileSync(join(startersDir, name, 'template.json'), 'utf8'));
+    const root = mkdtempSync(join(tmpdir(), `bot-${name}-`));
+    try {
+      const sub = join(root, name);
+      mkdirSync(sub, { recursive: true });
+      writeFileSync(join(sub, 'template.json'), JSON.stringify(data, null, 2));
+      const one = execFileSync(process.execPath, [validator, root], { encoding: 'utf8' });
+      if (!one.startsWith('ok')) return `expected ok for ${name}, got: ${one}`;
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+  return '';
 });
 
 if (fails) {

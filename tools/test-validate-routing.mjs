@@ -30,6 +30,9 @@ expect('excluded provider in a role', (d) => { d.excludedProviders = ['claude'];
 expect('excluded model in a role', (d) => { d.excludedModels = ['claude-haiku-5-5']; }, 'is in excludedModels');
 expect('excluded vendor model under another provider', (d) => { d.excludedProviders = ['gemini']; d.roles.bulk.model = 'gemini-3-flash'; }, 'excluded provider');
 expect('excluded model in fallback override', (d) => { d.excludedModels = ['claude-opus-5-5']; delete d.roles.lead; d.roles.lead = { provider: 'claude', model: 'claude-sonnet-5-5' }; }, 'fallback.modelOverrides');
+expect('file without image role passes', (d) => { delete d.roles.image; }, null);
+expect('noFallback plus fallback.modelOverrides.image fails', (d) => { d.fallback.modelOverrides.image = 'claude-opus-5-5'; }, 'fallback.modelOverrides.image');
+expect('excluded provider for image fails', (d) => { d.excludedProviders = ['codex']; }, 'roles.image: provider "codex" is in excludedProviders');
 
 if (fails) { console.log(`test-validate-routing: ${fails} failed`); process.exit(1); }
 console.log('test-validate-routing: all passed');

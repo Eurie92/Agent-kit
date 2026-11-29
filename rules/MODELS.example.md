@@ -12,6 +12,7 @@ The `setup` skill copies one of the presets below into `local/MODELS.md` and fil
 | Bulk | Test suites, lint, mass edits, reading many files, summaries. |
 | Researcher | Stack research, docs lookups, comparisons. |
 | Auditor (optional) | Reviews specs, plans and diffs. Reports only, never fixes. Ideally from a different vendor than the builder; a same-vendor auditor runs in a fresh context and says it shares the builder's blind spots. |
+| Image (optional) | Raster art (app icons, logos, illustrations, mascots, avatars) via Codex (ChatGPT sign-in). Never falls back to Claude or Gemini. |
 | Fallback | Where workers run when their account is near its limit. |
 
 ## Lead effort
@@ -72,6 +73,17 @@ Example (T3 Code, Gemini 4 Hydrogen workers on Antigravity accounts, then a seco
 | 1–5 | Antigravity 1 to 5, then any new Antigravity account | Gemini 4 Hydrogen |
 | 6 | Claude Team 2 (`whenEmpty`) | Sonnet 5.5 (implementation, research), Haiku 5.5 (bulk) |
 | 7 | Main account, native subagent (`fallback`) | same Claude models |
+
+## Bots and crew
+
+| Bot or crew role | Routing role |
+|---|---|
+| Manager | lead |
+| Fixer, Improver, Bug hunter, CI fixer | implementation |
+| Tester, Saver (also Secretary), Deps, Guard, Janitor, Shipper | bulk |
+| Researcher, Client update (medium thinking for client-facing text) | researcher |
+| Reviewer | auditor (falls back to advisor) |
+| Any role needing a picture | image |
 
 ## Machine-readable copy
 `setup` also writes `local/routing.json` from the same answers, for tools that must not parse this table (T3 Code reads it to fill roles and to honor exclusions such as "no Gemini"). The two files are kept in sync: every setup change rewrites both. A starting point is `rules/routing.example.json`; the format is `schemas/routing.schema.json`, and `node tools/validate-routing.mjs` checks it.
