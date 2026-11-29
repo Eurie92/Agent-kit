@@ -21,5 +21,25 @@ Check changed screens, styles and components. The full design rules live in `ski
 ## Polish
 - Spacing that is close to the scale but not on it; radii that almost match; shadows that could be one token.
 
+## Design contract and finish gate
+Before building new UI, write a short design contract in the spec (or `docs/DESIGN.md`), about ten fields, each one line:
+1. Audience and the one job of the screen.
+2. Tone in three words (for example: calm, precise, local).
+3. Type: families, scale and the base size.
+4. Color tokens: background, surface, text, muted text, accent, danger, focus ring; each pair checked for contrast.
+5. Spacing scale and grid.
+6. Radius and shadow tokens.
+7. Motion: durations, easing, and what happens under `prefers-reduced-motion`.
+8. Components reused from the project's library, and any new ones.
+9. States every screen covers: empty, loading, error, success, offline.
+10. One signature moment, or "none".
+
+Finish gate, before the UI is called done. Each line gets `PASS` or `HOLD` (with the named item that blocks it):
+- Built to the contract: tokens used, no stray values (Polish items count only if there are many).
+- No Block items from this checklist; every Fix or explain item fixed or explained.
+- All five states shown, with a screenshot of each saved and its path named.
+- Keyboard and contrast checks from `skills/standards/accessibility.md` done.
+Any `HOLD` means not done.
+
 ## Sources
 github.com/pbakaus/impeccable; github.com/ibelick/ui-skills; github.com/emilkowalski/skills (motion); github.com/anthropics/skills (`frontend-design`); github.com/Nutlope/hallmark (levels); WCAG 2.2 (w3.org/TR/WCAG22).

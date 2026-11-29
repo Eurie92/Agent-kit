@@ -43,7 +43,7 @@ The prompt carries only the repository name and the pull request link. It never 
 Use the same loader text, replacing the "Repository ... Pull request ..." sentences with the job text below, and use `{ "type": "interval", "everyMs": 7200000 }`. Note: `interval` schedules have no weekday/hour filter, so SOUL.md skips runs outside weekdays 09:00–18:00 local time.
 
 ```text
-If local time is outside weekdays 09:00-18:00, stay quiet and stop. Otherwise list open pull requests in <OWNER>/<REPO> with: gh pr list --state open --json number,headRefOid,url. Skip each one that MEMORY.md says you reviewed at that commit. Review at most 2 of the rest, oldest first.
+If local time is outside weekdays 09:00-18:00, stay quiet and stop. Otherwise list open pull requests in <OWNER>/<REPO> with: gh pr list --state open --json number,headRefOid,url. Skip each one that MEMORY.md says you reviewed at that commit. Review at most 2 of the rest, oldest first. Add a drift list (what differs from the spec or docs/DECISIONS.md, since which commit, risk) and start the verdict with a status word: PASS, FAIL or HOLD.
 ```
 
 ## Test and stop

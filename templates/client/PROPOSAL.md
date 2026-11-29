@@ -1,8 +1,16 @@
 # Proposal: <project name>
 For: <client organization> · Prepared by: <your name or business> · Date: <YYYY-MM-DD> · Valid until: <YYYY-MM-DD>
 
-## Summary
-<Two or three lines: what we will build and the result for the client.>
+## One-page summary
+Read this page first; the rest is detail.
+- **The problem, in your words**: <quote or close paraphrase of what the client said hurts today>
+- **What we will build**: <two or three lines>
+- **The result for you**: <the outcome the client named, with a number if they gave one>
+- **Recommended package**: <name>, <price>, <timeline>
+- **Why this approach** (two or three reasons, each tied to something you told us):
+  1. <reason> (you said: "<client's words>")
+  2. <reason> (you said: "<client's words>")
+- **What we need from you to start**: <approval, deposit, content, access>
 
 ## Packages
 | | Minimal | Balanced (recommended) | Hardened |

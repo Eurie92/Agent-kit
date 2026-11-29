@@ -33,5 +33,6 @@ Create it paused. Start it with Run now, and watch the thread, because the run w
 }
 ```
 
-## Stop
-Close the thread. Nothing is scheduled. If a stored task exists, delete it with `delete_scheduled_task`.
+## Test and stop
+Test: run it once on a branch with nothing to publish. It should stop at step 8, show the checks and the publish command, and wait. Answer "no"; nothing is published.
+Stop: close the thread. Nothing is scheduled. If a stored task exists, delete it with `delete_scheduled_task`.

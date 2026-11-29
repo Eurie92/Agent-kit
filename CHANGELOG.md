@@ -3,6 +3,24 @@
 All notable changes to this kit. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.9.0] - 2026-11-30
+Idea source: concepts from [agency-agents](https://github.com/msitarzewski/agency-agents), rewritten in the kit's own words (D47). Built from `docs/SPEC-v0.9-kit-upgrade.md`.
+
+### Added
+- Status words for every check: `PASS`, `FAIL`, `HOLD`, `NOT TESTED`, `NOT DETERMINED` (GLOBAL §6, `rules/BOTS.md` §5 and §11, `dod.md`, `bots-core.md`). No new message type.
+- `templates/briefs/`: brief cards for research, implementation (with a scope self-check), bulk, review (with a drift list) and audit. The Lite stand-in for a crew.
+- Standards sheets: `accessibility.md` (WCAG 2.2 AA, the six new 2.2 criteria, ARIA, axe plus manual passes), `payments.md` (card data off your servers, PCI DSS 4.0.1 and the 2025 SAQ A change, idempotency, webhook inbox, order states, reconciliation) and `privacy.md` (RA 10173 and NPC circulars, GDPR, retention, rights, breach plan). The standards index adds source grading and claim labels.
+- `tools/check-markdown.mjs`, `tools/check-frontmatter.mjs` and `tools/check-templates.mjs`, each with a test, run by `tools/check.sh`. `check-templates` also checks that each starter's `template.json` soul matches its `SOUL.md`.
+- `feature`: a failure-mode table (bad input, timeout, partial write, retry, duplicate, auth lost, abort). `bots`: a build-or-not gate (frequency, risk, checkability, cost). `handoff`: an optional three-level codebase map on boot. `anti-slop` UI: a design contract and a PASS/HOLD finish gate. `client`: a call goal, a now-vs-wanted table in the brief, and a one-page proposal summary.
+
+### Changed
+- Starters: Manager (three-tier escalation filter, six-line brief with one priority), Fixer (scope self-check, status words), Tester (screenshots first, flake table), Reviewer (drift list, PASS/FAIL/HOLD verdict), Guard (leaks common in AI-written code, known false positives), Client update (fixed shape). Every template soul is synced from `SOUL.md`, and four souls get back Never items the old templates had (Manager, Reviewer, Bug hunter, Deps). Shipper's `TASK.md` has a "Test and stop" section.
+- `web-security.md`: OWASP Top 10:2025, ASVS 5.0 sign-in chapters, AI-code leaks, sessions, OIDC and tenant isolation. `web-production.md`: one page per intent, AI crawler tokens, `llms.txt`, lab vs field data. `ai-agent-security.md` and the `bots` skill: OWASP LLM Top 10 2026 IDs and the Agentic Top 10 2026, plus delegation, approval-gate, cost-cap and MCP items.
+- `tools/check.sh`: the awk link loop is replaced by `check-markdown.mjs`; without node it lists every check it skipped.
+- `check-templates` fails on a missing `templates/briefs/` folder or `soul`, ignores headings inside code fences and matches schedules as whole tokens. `check-frontmatter` rejects malformed YAML values and names with leading, trailing or double hyphens.
+
+## [0.8.0] - 2026-11-29
 ### Added (v0.8.0, Improver v2 and Anti-slop)
 - Improver v2: hill climbing with a script that decides. `tools/improver.mjs` (`baseline`, `try`, `status`) runs the score command from the project's approved `improver.json`, keeps a try only when the score beats the baseline by the set margin and the full tests pass, and otherwise resets the change. It refuses tries that touch protected paths at any depth (tests, CI, tool config, manifests, `.env*`, `improver.json`), checks both sides of a rename, resets only to a commit in the branch's history and needs a clean worktree for the baseline. Known limits (changes to git-ignored files, `runs: 1` noise check) are in the v0.8 spec. New `schemas/improver.schema.json`, `rules/improver.example.json`, `tools/validate-improver.mjs`, with tests run by `tools/check.sh`. The Improver starter calls the script; `setup` asks for the score when the owner turns the Improver on.
 - Anti-slop: new `skills/anti-slop/` (three levels, Block, Fix or explain, Polish; checklists for code, UI and writing, in the kit's own words with sources) and `tools/slop-scan.mjs`, a zero-dependency scanner of added lines that runs nothing from the repo, with `slop-ignore: <reason>` and a `.slop.json` read from the base branch. New `anti-slop` starter (Report level, panda on mint): one edited comment per pull request, project tools only on trusted pull requests, a weekly debt list in the Manager brief. It is in `setup`'s default bot set and starts paused.
@@ -12,6 +30,7 @@ All notable changes to this kit. Format: [Keep a Changelog](https://keepachangel
 - Slop is stopped earlier: GLOBAL §1, Definition of Done item 4, the `feature` skill's verify step and the Fixer starter run the anti-slop quick check on their own diff before a pull request. `rules/BOTS.md` §6 describes the Improver v2 loop and §12 the anti-slop manners.
 - 15 kit starters; the crew validator knows `kit-anti-slop`.
 
+## [0.7.0] - 2026-11-29
 ### Added (v0.7.0, bots like a real team)
 - `rules/BOTS.md`: rules for bots and crews: outward stop list, handoffs, Improver loop, memory, images and untrusted text, limits, 9 stages with owners and gates, a 12-item Definition of Done, bot manners and crew rules. GLOBAL §13 "Bots and crew" points to it; the `feature` and `ship` skills use its Definition of Done.
 - Image route: optional `image` routing role (Codex, ChatGPT sign-in) with `noFallback`, so images never fall back to another model. GLOBAL §4 explains it; `next-account.mjs` and `validate-routing.mjs` honor it, with tests. New `skills/standards/visual-assets.md` (app icons, adaptive icons, manifest icons, favicons, WCAG 2.2 1.1.1 and 1.4.11, provenance).

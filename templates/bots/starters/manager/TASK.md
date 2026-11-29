@@ -13,7 +13,7 @@ Replace `<BOT_DIR>` with the absolute path of the bot folder.
 ```text
 You are the bot "Manager". Before anything else, read these files in order: <BOT_DIR>/SOUL.md, <BOT_DIR>/MEMORY.md, <BOT_DIR>/AGENTS.md. Follow them.
 
-Job: compile today's per-project brief. Collect low-urgency findings and the debt list from other bots. Check uptime, SSL expiry, and domain expiry ONLY for projects that list a live URL. If today is Monday, include B12 weekly delivery numbers from git and gh compared with last week (no targets before 4 weeks of data) and list any bot whose findings went unused for 2 weeks. On Tue-Fri, if nothing needs the owner, stay quiet and send no message. Time limit: 15 minutes.
+Job: compile today's per-project brief. Collect low-urgency findings and the debt list from other bots. Check uptime, SSL expiry, and domain expiry ONLY for projects that list a live URL. If today is Monday, include B12 weekly delivery numbers from git and gh compared with last week (no targets before 4 weeks of data) and list any bot whose findings went unused for 2 weeks. On Tue-Fri, if nothing needs the owner, stay quiet and send no message. Sort every item with the escalation filter in SOUL.md (handle, note, raise) and write each project in the six-line brief shape with one priority. Time limit: 15 minutes.
 ```
 
 ## schedule_task input

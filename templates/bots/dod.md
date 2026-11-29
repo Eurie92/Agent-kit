@@ -12,4 +12,4 @@
 11. The Reviewer (another vendor, fresh context) gave a pass.
 12. Outward steps (merge to main, release, publish) have the owner's "yes".
 
-Mark an item that does not apply as "n/a" with a reason; never skip one silently. A project may add items in its `AGENTS.md`.
+Mark an item that does not apply as "n/a" with a reason; never skip one silently. Mark each other item with a status word (`PASS`, `FAIL`, `HOLD`, `NOT TESTED`, `NOT DETERMINED`); an item left `NOT TESTED` or `HOLD` means not done. A project may add items in its `AGENTS.md`.

@@ -46,6 +46,7 @@ These rules apply in every project and every harness. Project rules (`AGENTS.md`
 - Paste the real command output (tests, build, lint) that shows it works. A claim without output does not count.
 - When a change adds or changes behavior a user or caller sees (commands, API, config, output), update the README or docs in the same change, or say why not.
 - Report remaining limits honestly.
+- Report every check with one status word: `PASS` (ran and met the bar), `FAIL` (ran and missed it), `HOLD` (works but blocked on a named item), `NOT TESTED` (not run, with the reason) or `NOT DETERMINED` (a tool cannot judge it; a person must). Never round `NOT TESTED` up to `PASS`.
 - Redact secrets (tokens, keys, passwords, `.env` values, private URLs) in pasted output, docs, commits and worker or auditor briefs. Keep the rest verbatim.
 
 ## 7. Blocked

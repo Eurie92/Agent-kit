@@ -1,17 +1,19 @@
 # State
-Updated: 2026-11-29 · Branch: main · Last commit: 076400a feat(bots): Improver v2 and the Anti-slop bot (v0.8.0) (#16)
+Updated: 2026-11-30 · Branch: feat/kit-upgrade-v0.9 · Last commit: f953ac8 docs(state): tag v0.7.0 and v0.8.0
 
 ## Now
-Kit v0.8.0 (Improver v2 and Anti-slop) is merged to `main` as PR #16 (`076400a`), CI green on all checks: `bash tools/check.sh` passes, installer tests pass (bash 68/0, PowerShell 47/0), and the audit of `tools/improver.mjs` is fixed or recorded as a known limit in the spec. Tagged v0.8.0; v0.7.0 tagged too.
+Kit v0.9.0 (kit upgrade, Hardened, both tiers) is built from `docs/SPEC-v0.9-kit-upgrade.md` on `feat/kit-upgrade-v0.9`. The audit (native Opus subagent, same vendor as the lead, because the Team 2 account had no Fable credits) found no high issues. Its must-fix items are done: four souls get back lost Never items, `check-frontmatter` rejects malformed YAML, and `check-templates`, the privacy sheet and the `check.sh` no-node note are fixed. Remaining audit notes are recorded as known limits in the spec.
 
 ## Done this session
-- v0.8.0 build: `tools/improver.mjs`, `tools/slop-scan.mjs`, `tools/validate-improver.mjs` and their tests (wired into `tools/check.sh`); `skills/anti-slop/`; Improver v2 and new Anti-slop starters; Fixer and `feature` self-check; `bots` and `setup` skills; BOTS §6/§11/§12, GLOBAL §1; README and CHANGELOG.
-- Kit v0.7.0 "bots like a real team" merged to `main` as PR #15 (`fd62b38`), CI green on all checks. Built from `docs/SPEC-v0.7-bots-images.md` except phase 1 and phase 8 (below).
-- v0.8.0 research (three read-only Gemini 4 Hydrogen jobs): hill-climbing loops, code slop, UI and writing slop. Findings are in the v0.8 spec.
+- Idea source: agency-agents, concepts only (D47). Nothing copied.
+- Status words, `templates/briefs/` brief cards, accessibility, payments and privacy sheets, updated security and production sheets, six sharper starters, skill additions (feature, bots, handoff, anti-slop, client).
+- `tools/check-markdown.mjs`, `tools/check-frontmatter.mjs`, `tools/check-templates.mjs` with tests, wired into `tools/check.sh`.
+- Decisions D47 to D50.
 
 ## Next
-1. v0.7 phase 1 Codex spike: Codex now shows in T3 (option `reasoningEffort`); confirm the sign-in works, record the model id, then fill `optionsFor('codex')` in `tools/next-account.mjs`.
-2. v0.7 phase 8 fork work (R8.9.3 Set up from Agent-kit, R8.9.4 Codex image worker, R8.9.5 scheduler checks) after fork R8.1 and R8.2 land.
+1. Tell the T3 Noir Crew (R8) thread, through the owner, that starter `template.json` souls and `rules/BOTS.md` §5 and §11 (status words) changed in v0.9.0.
+2. v0.7 phase 1 Codex spike: confirm the sign-in, record the model id, fill `optionsFor('codex')` in `tools/next-account.mjs`.
+3. v0.7 phase 8 fork work (R8.9.3, R8.9.4, R8.9.5) after fork R8.1 and R8.2 land.
 
 ## Blockers
 - none.
