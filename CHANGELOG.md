@@ -3,6 +3,9 @@
 All notable changes to this kit. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- GLOBAL §1: agents reply in English by default, even when the user writes in another language, and switch only when the user asks. The rule covers the lead, workers and bots. `setup` states the default when it asks for the chat language.
+
 ### Added
 - Bot templates gallery (Full tier): added `template.json` to each starter in `templates/bots/starters/` (`saver`, `reviewer`, `shipper`, `client-update`) with `id: "kit-<name>"` and `category: "Agent-kit"`. Both `install/install.sh` and `install/install.ps1` now copy them to `<T3 home>/bots/templates/kit-<name>/template.json` (`T3CODE_HOME` if set, else `~/.t3`, skipped if missing, independent of `--harness` / `-Harness`, removed on `--uninstall` / `-Uninstall`). Added `tools/validate-bot-templates.mjs` and `tools/test-validate-bot-templates.mjs` (wired into `tools/check.sh`), plus installer tests and doc updates.
 - Account pools: several accounts on one provider (for example five Antigravity accounts in T3 Code) that worker roles use in turn. `local/routing.json` gets optional `pools` (account order, `addNew`, `cooldownHours`, `whenEmpty`) and a role `pool` field. New `tools/next-account.mjs` picks the account, model and options for a role and walks the chain (pool, then `whenEmpty`, then `fallback`); `--spent` remembers an account at its limit in `local/account-state.json` until it resets, so every thread skips it. The validator checks pool wiring and that the fallback can run every worker role; `fallback` now requires `provider`, and prototype names such as `constructor` no longer slip past unknown-field checks. GLOBAL §4, `setup`, `MODELS.example.md` and the README explain it. Tests in `tools/test-next-account.mjs`, run by `tools/check.sh`.

@@ -40,7 +40,7 @@ Show one short list, or say "no clashes" in one line.
    - high-stakes work only, run async (recommended);
    - every feature;
    - never.
-5. **Chat.** Which style: plain and short (default), caveman, or detailed? Which language or languages?
+5. **Chat.** Which style: plain and short (default), caveman, or detailed? Which language or languages? (Default: English, even when the user writes in another language.)
 6. **Lead effort.**
    - xhigh for planning and hard bugs, medium for the rest (recommended);
    - always high.
