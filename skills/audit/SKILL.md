@@ -22,8 +22,12 @@ Attack it: find bugs, security holes, missing edge cases, spec gaps, standards m
 and anything that contradicts the spec.
 Return: findings ranked high / medium / low. Each: file:line (or section), what is wrong,
 a concrete failing scenario, suggested direction (not code). Max 15 findings.
-Say "no findings" only if you checked every high-stakes area; list what you checked.
+Say "no findings" only if you checked every high-stakes area; list what you checked,
+each with a status word: PASS, FAIL, HOLD, NOT TESTED (with reason) or NOT DETERMINED
+(needs a person). Never round NOT TESTED up to PASS.
 ```
+
+A fuller version of this brief is `templates/briefs/audit.md`.
 
 ## After
 1. The lead verifies each finding against the code. Mark each: confirmed, rejected (with reason), unsure. An unsure high finding goes to the advisor or the user before `ship`.

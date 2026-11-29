@@ -20,6 +20,7 @@ Threads carry no memory between each other. Files do. `docs/STATE.md` is the bri
 3. Run `git status` and `git log --oneline -5` to check STATE matches reality. Flag any mismatch, including DECISIONS entries that contradict STATE. A docs-only save commit on top of the "Last commit" in STATE is expected, not a mismatch.
 4. Reply in 5 lines max: where we are, what is next, any blocker, then ask what to do.
 5. Do not read old threads unless the user gives a link and the files miss something.
+6. Optional, when the project is new to this thread and the task touches code: build a read-only codebase map in three levels and keep it in your context, not in a file. Level 1: top-level folders, one line each. Level 2: the modules or packages the task touches, with their entry points. Level 3: only the files the task will change, with the functions that matter. Read file headers and exports, not whole files. If the map would need more than about 5 files read, delegate it (GLOBAL §4).
 
 If `docs/STATE.md` is missing: say so, build it from `git log`, the code and the docs, then show it to the user.
 

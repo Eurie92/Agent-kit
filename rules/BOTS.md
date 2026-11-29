@@ -23,6 +23,7 @@ Use typed board messages: `status`, `done`, `bug`, `question`, `verdict`, `escal
 - `bug` carries the repro steps, the exact failing command and its output, and the failing test path.
 - `done` carries the proof output (tests, build, lint).
 - Nobody guesses. A `question` goes to the Manager, who answers or logs a decision.
+- `done` and `verdict` bodies start with a status word: `PASS`, `FAIL`, `HOLD`, `NOT TESTED` or `NOT DETERMINED` (GLOBAL §6). No new message type.
 
 ## 6. The Improver loop
 Hill climbing: try one small change, keep it if the score gets better and nothing breaks, undo it otherwise, repeat.
@@ -75,7 +76,7 @@ Small work (GLOBAL §3) skips stages 1 to 3; the proof in stages 4 to 6 still ap
 11. The Reviewer (another vendor, fresh context) gave a pass.
 12. Outward steps (merge to main, release, publish) have the owner's "yes".
 
-Mark an item that does not apply as "n/a" with a reason; never skip one silently. A project may add items in its `AGENTS.md`.
+Mark an item that does not apply as "n/a" with a reason; never skip one silently. Mark each other item with a status word; an item left `NOT TESTED` or `HOLD` means not done. A project may add items in its `AGENTS.md`.
 
 ## 12. Bot manners
 - Quiet when green: no message when nothing needs the owner. The run still shows in the audit log.
@@ -95,4 +96,4 @@ Mark an item that does not apply as "n/a" with a reason; never skip one silently
 - Use a crew only for approved non-trivial builds; small work stays with the lead.
 
 ## Sources
-Scrum Guide 2020 (scrumguides.org); Google Engineering Practices, code review (google.github.io/eng-practices); DORA (dora.dev); Google SRE book, postmortem culture (sre.google); Anthropic, "Building effective agents" and "How we built our multi-agent research system"; Cognition, "Don't build multi-agents"; Cemri et al., MAST (arXiv 2503.13657); Renovate noise-reduction docs; OWASP Top 10 for LLM Applications 2025.
+Scrum Guide 2020 (scrumguides.org); Google Engineering Practices, code review (google.github.io/eng-practices); DORA (dora.dev); Google SRE book, postmortem culture (sre.google); Anthropic, "Building effective agents" and "How we built our multi-agent research system"; Cognition, "Don't build multi-agents"; Cemri et al., MAST (arXiv 2503.13657); Renovate noise-reduction docs; OWASP Top 10 for LLM Applications 2026; OWASP Top 10 for Agentic Applications 2026.

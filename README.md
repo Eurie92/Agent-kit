@@ -205,7 +205,7 @@ flowchart LR
 
 1. `rules/GLOBAL.md` §4 says when to delegate: independent parts that can run in parallel, research beyond a couple of searches, full test or lint runs, reading more than about 5 files, and audits at gates. Small work stays with the lead.
 2. `local/MODELS.md` says which model does each layer and on which account (`local/routing.json` says the same to tools).
-3. The harness runs the workers. **In T3 Code** the lead calls `delegate_task`, which opens a child thread on any provider or account you set up (for example `providerInstanceId: "claudeTeam2"` for a second Claude account), runs independent jobs in parallel and returns each result to the lead. **In Claude Code alone** it uses native subagents. Each worker gets a written brief, does one job, and returns pass or fail, errors and files touched.
+3. The harness runs the workers. **In T3 Code** the lead calls `delegate_task`, which opens a child thread on any provider or account you set up (for example `providerInstanceId: "claudeTeam2"` for a second Claude account), runs independent jobs in parallel and returns each result to the lead. **In Claude Code alone** it uses native subagents. Each worker gets a written brief, does one job, and returns pass or fail, errors and files touched. Brief cards for each worker job are in `templates/briefs/`. Every check in a report gets a status word: `PASS`, `FAIL`, `HOLD`, `NOT TESTED` or `NOT DETERMINED`; a check that did not run never reads as a pass.
 4. The lead reviews every worker result. Weak results go back or up one layer (GLOBAL §4), never straight to you.
 
 Headless runs (`claude -p`, scripts) have no T3 tools, so they fall back to native subagents or do the work in one thread.
@@ -272,9 +272,13 @@ skills/
   anti-slop/            slop checklists for code, UI and writing
 templates/project/      AGENTS.md + docs (STATE, SPEC, PLAN, DECISIONS, LESSONS, RESEARCH)
 templates/client/       BRIEF, PROPOSAL, QA, UAT, HANDOVER for client work
-templates/bots/         SOUL, MEMORY, AGENTS, bot.json + four starter bots
+templates/bots/         SOUL, MEMORY, AGENTS, bot.json + 15 starter bots
+templates/briefs/       brief cards for workers: research, implementation, bulk, review, audit
 install/                install.ps1, install.sh and their tests
 tools/check.sh          repo checks (also run by CI)
+tools/check-markdown.mjs     code fences and relative links in Markdown (and its test)
+tools/check-frontmatter.mjs  skill frontmatter (and its test)
+tools/check-templates.mjs    starter and brief structure, template souls in sync (and its test)
 tools/validate-routing.mjs   checks routing JSON against the schema (and its test)
 tools/next-account.mjs       picks a worker's account from a pool, skips spent ones (and its test)
 tools/improver.mjs           Improver keep-or-undo by score: baseline, try, status (and its test)
@@ -326,6 +330,8 @@ New playbooks, standards sheets, installer fixes and clearer rules are all welco
 Much of the rule set is adapted, in our own words, from [Aedwon's agent workflow](https://aedwon.site/workflow): the talk rules, the org chart and escalation path, the top-down spec flow, scope sizes, the standards library, decision records, proof before done, the outside audit and the lessons process. Thanks, Aedwon.
 
 The UI standards sheets draw on [Emil Kowalski's skills](https://github.com/emilkowalski/skills) (MIT), [Impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0), [ui-skills](https://github.com/ibelick/ui-skills) (MIT) and a web developer friend's production checklist, rewritten in our own words and checked against WCAG 2.2, web.dev and OWASP.
+
+Some v0.9 ideas (status words, brief cards, sharper starter jobs) came from reading [agency-agents](https://github.com/msitarzewski/agency-agents). Only concepts were taken; the text is our own, checked against primary sources.
 
 Where this kit differs: a `setup` interview writes each user's own models and chat style; merging to main needs the user's OK; bugs skip the spec flow; the `save`/`boot` handoff comes from another friend's setup; the outside auditor is optional and runs async.
 

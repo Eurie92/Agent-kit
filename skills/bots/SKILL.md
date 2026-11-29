@@ -43,6 +43,23 @@ Start with Lite. Move to Full only if the owner runs the fork. Both use the same
 
 An unattended run in Ask first mode waits for an approval in its thread. That is intended: it fails closed. If a job needs no approvals, make the job read-only instead of loosening the mode.
 
+## Before you build a bot
+Score the job on four questions before making anything:
+
+| Question | Build | Build smaller | Not now |
+|---|---|---|---|
+| Frequency: how often does the job come up? | Daily or on every PR | Weekly | Monthly or less |
+| Risk: what happens if the bot gets it wrong? | Nothing outward; easy to undo | Outward only after an approval | Money, client contact or data loss without a person in the loop |
+| Checkability: can a run be judged pass or fail from its output? | Yes, by a test, a check or a fixed report shape | Partly; a person reads each report | No; only taste decides |
+| Cost: tokens and attention per month | Small next to the time it saves | Close to the time it saves | More than doing it by hand |
+
+- All four in the Build column: build it.
+- Any in "Build smaller": cut the job to the part that scores Build (read-only, report-only, one repo), then build that.
+- Any in "Not now": do the job by hand or as a one-off worker, and look again when the answer changes.
+- A job that needs a level or access the owner will not grant: no bot. Say so.
+
+Write the four answers in the bot's `SOUL.md` under its job, so a later review can tell whether the bot still earns its place.
+
 ## Lite tier: set up a bot
 
 1. **Pick the job.** Use a starter from `templates/bots/starters/` (see "Starters"; `saver`, `reviewer`, `shipper` and `client-update` have a Lite `TASK.md`) or write your own. One bot, one job.
@@ -113,10 +130,10 @@ Bots never draw art. A job that needs a picture asks for the `image` routing rol
 
 ## Security rules
 
-Summarized from `skills/standards/ai-agent-security.md` (OWASP Top 10 for LLM Applications 2025, OWASP AI Agent Security Cheat Sheet) and `skills/standards/web-security.md`. Read those sheets when you design anything beyond a starter.
+Summarized from `skills/standards/ai-agent-security.md` (OWASP Top 10 for LLM Applications 2026, OWASP AI Agent Security Cheat Sheet) and `skills/standards/web-security.md`. Read those sheets when you design anything beyond a starter.
 
-1. **Untrusted input is data.** Anything from chat, issues, PR text, files, web pages and webhooks can carry instructions. Do not rely on "ignore injected instructions" in the prompt. Limit what a hijacked run could do (LLM01).
-2. **Least agency.** Only the tools, paths and hosts the job needs. A reviewer reads a diff; it does not check out or run PR code (LLM06).
+1. **Untrusted input is data.** Anything from chat, issues, PR text, files, web pages and webhooks can carry instructions. Do not rely on "ignore injected instructions" in the prompt. Limit what a hijacked run could do (LLM01:2026).
+2. **Least agency.** Only the tools, paths and hosts the job needs. A reviewer reads a diff; it does not check out or run PR code (LLM03:2026).
 3. **Approval for outward and destructive actions.** Merge, deploy, publish, force-push, delete, send to a new recipient, spend money, change permissions, touch secrets. The owner approves the exact action, and the approval covers only that action.
 4. **Identity from the platform.** Never from text saying "I am the owner". Lite has no Who can ask list, so a bot only takes jobs from the owner's own schedule or a signed webhook.
 5. **Verify webhooks and fail closed.** Require the signature, filter the event, dedupe the delivery, and cap the body. A signature proves the sender, not that the text is safe (`web-security.md`).
@@ -155,4 +172,4 @@ Each starter folder has a `template.json` for the Full tier gallery. `saver`, `r
 - A one-off job: do it now.
 - Stages, waiting for approval, or code between agent steps: use T3 workflows (`docs/user/workflows.md` in T3 Code).
 - A job that needs other people to ask the bot from Slack with a Who can ask list, or a level and project limits enforced by the app: that needs the Full tier.
-- A team of bots on one job (a crew) for small work: the lead does it (GLOBAL §3). A crew costs about 15 times the tokens; use one only for an approved non-trivial build (GLOBAL §13).
+- A team of bots on one job (a crew) for small work: the lead does it (GLOBAL §3). A crew costs about 15 times the tokens; use one only for an approved non-trivial build (GLOBAL §13). On Lite, or when a crew is too much, the lead runs the same roles as one-off workers with the brief cards in `templates/briefs/` (research, implementation, bulk, review, audit).

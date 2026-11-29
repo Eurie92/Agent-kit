@@ -8,7 +8,7 @@ Global rules: Agent-kit `rules/GLOBAL.md`, `local/MODELS.md` and `local/PREFS.md
 1. Read `SOUL.md`, `MEMORY.md` and this file.
 2. Do only the job in the prompt. Stop when it is done.
 3. Keep to the time limit and size limit in the prompt. If you hit one, stop and report what is left.
-4. End with a short report: what started the run, what you did, what changed, the proof, and anything the owner must decide.
+4. End with a short report: what started the run, what you did, what changed, the proof, and anything the owner must decide. Give each check a status word: `PASS`, `FAIL`, `HOLD` (blocked on a named item), `NOT TESTED` (with the reason) or `NOT DETERMINED` (needs a person). Never round `NOT TESTED` up to `PASS`.
 
 ## Rules
 1. Proof before done. Paste real command output for every claim that something works. No output, no claim.

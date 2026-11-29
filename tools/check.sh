@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Repo checks for contributors and CI. Run from anywhere: bash tools/check.sh
-# Checks: skill front matter, nothing tracked under local/, ASCII-only PowerShell files,
-# shell syntax, relative links in Markdown files, routing/bot-template/crew/improver JSON,
-# and the improver and slop-scan tools (needs node).
+# Checks: skill front matter (bash + strict node check), nothing tracked under local/,
+# ASCII-only PowerShell files, shell syntax, Markdown code fences and relative links,
+# starter/brief templates, routing/bot-template/crew/improver JSON, and tool tests (needs node).
 cd "$(dirname "$0")/.." || exit 1
 FAILS=0
 fail() { echo "FAIL $*"; FAILS=$((FAILS + 1)); }
@@ -35,25 +35,15 @@ for f in $(git ls-files '*.sh'); do
   bash -n "$f" 2>/dev/null || fail "$f has a bash syntax error (run: bash -n $f)"
 done
 
-# 5. Relative Markdown links point to files that exist (code blocks are skipped).
-for f in $(git ls-files '*.md'); do
-  dir=$(dirname "$f")
-  awk '/^```/{c=!c; next} !c' "$f" | grep -o '\]([^)]*)' | sed 's/^](//; s/)$//; s/ .*//' |
-  while IFS= read -r link; do
-    case "$link" in ''|http://*|https://*|mailto:*|\#*) continue ;; esac
-    target=${link%%#*}
-    [ -e "$dir/$target" ] || echo "FAIL $f links to missing $link"
-  done
-done > "${TMPDIR:-/tmp}/agent-kit-links.$$"
-if [ -s "${TMPDIR:-/tmp}/agent-kit-links.$$" ]; then
-  cat "${TMPDIR:-/tmp}/agent-kit-links.$$"
-  FAILS=$((FAILS + $(wc -l < "${TMPDIR:-/tmp}/agent-kit-links.$$")))
-fi
-rm -f "${TMPDIR:-/tmp}/agent-kit-links.$$"
-
-# 6. Routing, crew and improver files match their schemas, starter bot templates are valid,
-#    and the improver and slop-scan tests pass.
+# 5. Markdown fences & relative links, skill front matter, starter/brief templates,
+#    routing/crew/improver schemas, and tool tests (needs node).
 if command -v node >/dev/null 2>&1; then
+  node tools/check-markdown.mjs || fail "markdown fence or link check failed"
+  node tools/test-check-markdown.mjs >/dev/null || fail "tools/test-check-markdown.mjs failed (run it to see why)"
+  node tools/check-frontmatter.mjs || fail "skill frontmatter check failed"
+  node tools/test-check-frontmatter.mjs >/dev/null || fail "tools/test-check-frontmatter.mjs failed (run it to see why)"
+  node tools/check-templates.mjs || fail "template check failed"
+  node tools/test-check-templates.mjs >/dev/null || fail "tools/test-check-templates.mjs failed (run it to see why)"
   node tools/validate-routing.mjs || fail "routing file(s) do not match schemas/routing.schema.json"
   node tools/test-validate-routing.mjs >/dev/null || fail "tools/test-validate-routing.mjs failed (run it to see why)"
   node tools/test-next-account.mjs >/dev/null || fail "tools/test-next-account.mjs failed (run it to see why)"
@@ -67,7 +57,7 @@ if command -v node >/dev/null 2>&1; then
   node tools/test-improver.mjs >/dev/null || fail "tools/test-improver.mjs failed (run it to see why)"
   node tools/test-slop-scan.mjs >/dev/null || fail "tools/test-slop-scan.mjs failed (run it to see why)"
 else
-  echo "note: node not found, skipping routing and bot template checks"
+  echo "note: node not found, skipping markdown fence and link, strict frontmatter, template, routing, bot template, crew, improver and slop-scan checks and all tool tests (install Node 18+ to run them)"
 fi
 
 if [ "$FAILS" -eq 0 ]; then echo "check.sh: all checks passed"; exit 0; fi

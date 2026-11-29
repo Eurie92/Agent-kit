@@ -40,6 +40,9 @@ Source: https://web.dev/articles/animations-guide
 - **Structured data** (Person or Organization, plus the page type) instead of a `meta author` tag, which Google ignores. Source: https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data
 - **After launch**: verify the domain in Google Search Console (and Bing Webmaster Tools), submit the sitemap, request indexing. Rankings fade if the site is not kept up. Source: https://search.google.com/search-console/about
 - **Clean URLs**: readable paths, no `.html` or query noise; 301 redirect any changed URL; a real 404 page with status 404. Source: https://developers.google.com/search/docs/crawling-indexing/url-structure
+- **One page per search intent (no cannibalization)**: before adding a page, check that no existing page targets the same query. Merge near-duplicates into one page and 301 the other, or point duplicates at the main page with `rel="canonical"`. Why: two pages for one intent split links and confuse which one ranks. Source: https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
+- **AI crawlers, decided on purpose**: list a rule in `robots.txt` for each token the owner wants to allow or block, and record the choice in `docs/DECISIONS.md`. Training tokens: `GPTBot` (OpenAI), `ClaudeBot` (Anthropic), `Google-Extended` (a control token for Gemini training; it does not affect Google Search). Search and answer tokens: `OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`. Blocking a search token can remove the site from that assistant's answers. `robots.txt` is a request, not access control; anything private needs authentication. Sources: https://developers.openai.com/api/docs/bots , https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler , https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers , https://docs.perplexity.ai/docs/resources/perplexity-crawlers
+- **`llms.txt` (optional, docs-heavy sites)**: a Markdown file at `/llms.txt` with an H1 site name (the only required part), then a blockquote summary and H2 sections of link lists (`- [Name](URL): note`) pointing to clean Markdown versions of key pages. It is a community proposal, not a search ranking signal; add it when the site has docs or reference content an AI agent would read. Source: https://llmstxt.org/
 
 ## Finishing touches
 - **Scrollbars**: do not hide the page scrollbar. Style it (`scrollbar-width: thin`, `scrollbar-gutter: stable`); hide it only inside carousels that also have buttons and keyboard support. Source: https://developer.mozilla.org/docs/Web/CSS/scrollbar-width
@@ -49,7 +52,8 @@ Source: https://web.dev/articles/animations-guide
 ## Before launch
 - No broken links (run a link checker); no console errors; a custom 404.
 - HTTPS with HSTS; security headers (CSP, `X-Content-Type-Options`, `Referrer-Policy`). Source: https://owasp.org/www-project-secure-headers/
-- Lighthouse and a real mid-range phone: Core Web Vitals in the green, accessibility score with no failures.
+- Lighthouse and a real mid-range phone: Core Web Vitals in the green, accessibility score with no failures. Lighthouse is lab data; once the site has traffic, confirm with field data (CrUX or the site's own real-user monitoring). A default Lighthouse page-load run does not report INP, because nobody interacts; use field data, or Total Blocking Time as a lab stand-in. Source: https://web.dev/articles/vitals
+- Full accessibility check per `accessibility.md`.
 - Privacy and cookie notice where the law requires one (for the Philippines, RA 10173). Source: https://privacy.gov.ph/data-privacy-act/
 
 ## Rules worth keeping

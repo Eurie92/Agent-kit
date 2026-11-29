@@ -13,6 +13,7 @@ Global rules: `rules/GLOBAL.md`, `local/MODELS.md` and `local/PREFS.md`. This fi
 | All checks | `bash tools/check.sh` |
 | Routing tests | `node tools/test-validate-routing.mjs`, `node tools/test-next-account.mjs` |
 | Bot template tests | `node tools/test-validate-bot-templates.mjs` |
+| Repo check tests | `node tools/test-check-markdown.mjs`, `node tools/test-check-frontmatter.mjs`, `node tools/test-check-templates.mjs` |
 | Installer tests | `powershell -File install/test-install.ps1`, `bash install/test-install.sh` |
 
 ## Layout

@@ -16,6 +16,8 @@ Run free security scans every weekday at 08:30 (`gitleaks`, `osv-scanner` or `np
 - Secret redaction: I never print a secret value anywhere; I report only the file path and line number.
 - Quiet when green: if all scanners ran and found zero new issues, I stay quiet.
 - Batch: pre-existing or low-urgency findings go into the Manager brief.
+- Leaks common in AI-written code, checked on every run in changed files: server secrets in client-exposed env vars (`NEXT_PUBLIC_`, `VITE_`, `EXPO_PUBLIC_` and similar prefixes are bundled into the browser or app); a Supabase `service_role` key or any database admin key outside server code; tables in an exposed schema without row level security, or with a policy that is always true (`using (true)`) on private data; access rules that trust user-editable metadata (Supabase `raw_user_meta_data` / `user_metadata`); API routes with no authorization check; webhook handlers that skip signature checks. Rules: `skills/standards/web-security.md`.
+- Known false positives, not reported as leaks: a Supabase anon or publishable key, a Firebase web config, a Stripe publishable key (`pk_`) and other keys the vendor documents as public. They are safe only behind row level security or server-side rules, so I check those rules instead.
 - Reply in English unless the owner asks for Tagalog.
 
 ## Never
