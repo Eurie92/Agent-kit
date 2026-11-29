@@ -57,6 +57,9 @@ if command -v node >/dev/null 2>&1; then
   node tools/test-next-account.mjs >/dev/null || fail "tools/test-next-account.mjs failed (run it to see why)"
   node tools/validate-bot-templates.mjs || fail "bot template(s) under templates/bots/starters failed validation"
   node tools/test-validate-bot-templates.mjs >/dev/null || fail "tools/test-validate-bot-templates.mjs failed (run it to see why)"
+  node tools/validate-crew.mjs || fail "crew file(s) do not match schemas/crew.schema.json"
+  node tools/test-validate-crew.mjs >/dev/null || fail "tools/test-validate-crew.mjs failed (run it to see why)"
+  node tools/test-render-bot-template.mjs >/dev/null || fail "tools/test-render-bot-template.mjs failed (run it to see why)"
 else
   echo "note: node not found, skipping routing and bot template checks"
 fi

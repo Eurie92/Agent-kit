@@ -36,17 +36,25 @@ run() {
   # run KIT HOME [FLAGS...]: runs the installer, sets OUT (stdout + stderr) and CODE.
   local kit=$1 home=$2
   shift 2
-  OUT=$(HOME="$home" T3CODE_HOME="${TEST_T3_HOME:-}" "$INSTALL_BASH" "$kit/install/install.sh" "$@" 2>&1)
+  OUT=$(HOME="$home" T3CODE_HOME="${TEST_T3_HOME:-}" T3NOIR_HOME="${TEST_T3_NOIR_HOME:-}" "$INSTALL_BASH" "$kit/install/install.sh" "$@" 2>&1)
   CODE=$?
 }
 
 make_kit() {
-  # make_kit DIR [nolocal]: copies install/, rules/, skills/ and templates/, plus test local/ files.
-  mkdir -p "$1" && cp -R "$REPO/install" "$REPO/rules" "$REPO/skills" "$REPO/templates" "$1/" || exit 1
+  # make_kit DIR [nolocal]: copies install/, rules/, skills/, templates/ and tools/, plus test local/ files.
+  mkdir -p "$1" && cp -R "$REPO/install" "$REPO/rules" "$REPO/skills" "$REPO/templates" "$REPO/tools" "$1/" || exit 1
   if [ "$2" != nolocal ]; then
     mkdir -p "$1/local"
     printf '# Model routing (test)\n\n- Lead: test model\n' > "$1/local/MODELS.md"
     printf '# Personal preferences (test)\n\n- Plain and short.\n' > "$1/local/PREFS.md"
+  fi
+}
+
+native_path() {
+  if command -v cygpath >/dev/null 2>&1; then
+    cygpath -m "$1"
+  else
+    printf '%s' "$1"
   fi
 }
 
@@ -242,35 +250,132 @@ mkdir -p "$HZ"
 run "$KB" "$HZ" --harness codex
 check 'big codex file: size warning' 'hasf "Codex reads 32 KiB in total"'
 
-# --- Bot templates (T3CODE_HOME)
+# --- Bot templates (both T3CODE_HOME and T3NOIR_HOME, live bots untouched, crew.json rendering)
 HT3=$T/home-t3
 T3D=$T/t3-existing
-mkdir -p "$HT3" "$T3D/bots/other-bot"
+T3ND=$T/t3noir-existing
+mkdir -p "$HT3" "$T3D/bots/other-bot" "$T3ND" "$T/t3-existing-bots/x" "$T/t3noir-existing-bots/x"
 echo keep > "$T3D/bots/other-bot/SOUL.md"
+echo 'live code soul' > "$T/t3-existing-bots/x/SOUL.md"
+echo 'live noir soul' > "$T/t3noir-existing-bots/x/SOUL.md"
 TEST_T3_HOME=$T3D
+TEST_T3_NOIR_HOME=$T3ND
+
 run "$K" "$HT3" --harness claude --dry-run
-check 't3 dry run: exit 0 and writes nothing' '[ "$CODE" = 0 ] && hasf "Dry run: " && [ ! -e "$T3D/bots/templates" ]'
-run "$K" "$HT3" --harness claude
-check 't3 install: exit 0' '[ "$CODE" = 0 ]'
-for b in saver reviewer shipper client-update; do
-  check "t3 install: kit-$b/template.json byte-identical" 'cmp -s "$T3D/bots/templates/kit-'"$b"'/template.json" "$K/templates/bots/starters/'"$b"'/template.json"'
+check 't3 dry run: exit 0, lists both homes and writes nothing' '[ "$CODE" = 0 ] && hasf "Dry run: " && hasf "$T3D/bots/templates/kit-saver/template.json" && hasf "$T3ND/bots/templates/kit-saver/template.json" && [ ! -e "$T3D/bots/templates" ] && [ ! -e "$T3ND/bots/templates" ]'
+
+KC=$T/kit-crew
+make_kit "$KC"
+printf '# Core\nCORE_RULE_MARKER\n' > "$KC/templates/bots/bots-core.md"
+printf '# DoD\nDOD_RULE_MARKER\n' > "$KC/templates/bots/dod.md"
+cat > "$KC/local/crew.json" <<'EOF'
+{
+  "version": 1,
+  "defaults": { "replyLanguage": "en", "paused": true, "fullAccess": false, "autoMerge": false },
+  "bots": [
+    {
+      "template": "kit-saver",
+      "name": "Night Saver",
+      "projects": ["~/Dev/app-one"],
+      "schedules": { "Nightly state save": { "timeOfDay": "23:15" } },
+      "picture": { "kind": "emoji", "emoji": "S", "tile": "slate" },
+      "soulExtra": "SOUL_EXTRA_MARKER"
+    },
+    {
+      "template": "kit-reviewer",
+      "name": "Reviewer",
+      "projects": ["~/Dev/app-one"],
+      "schedules": { "Diff and PR review": { "everyMinutes": 45 } }
+    },
+    {
+      "template": "kit-client-update",
+      "name": "Client update",
+      "projects": ["~/Dev/app-one"],
+      "schedules": { "Weekday client update": { "off": true } }
+    }
+  ],
+  "crews": []
+}
+EOF
+
+run "$KC" "$HT3" --harness claude
+check 't3 both homes install: exit 0' '[ "$CODE" = 0 ]'
+ALL_BOTH_MATCH=1
+for d in "$KC"/templates/bots/starters/*/; do
+  [ -f "$d/template.json" ] || continue
+  b=$(basename "$d")
+  if [ ! -f "$T3D/bots/templates/kit-$b/template.json" ] || [ ! -f "$T3ND/bots/templates/kit-$b/template.json" ] || ! cmp -s "$T3D/bots/templates/kit-$b/template.json" "$T3ND/bots/templates/kit-$b/template.json"; then
+    ALL_BOTH_MATCH=0
+  fi
 done
-run "$K" "$HT3" --harness claude
+check 't3 both homes: all starters written identically to both' '[ "$ALL_BOTH_MATCH" = 1 ]'
+
+check 't3 render: crew overrides, DoD gating, UTF-8 no BOM and LF' 'node -e "
+  const fs = require(\"node:fs\");
+  const dir = process.argv[1];
+  const read = (n) => {
+    const buf = fs.readFileSync(dir + \"/kit-\" + n + \"/template.json\");
+    if (buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) process.exit(1);
+    const txt = buf.toString(\"utf8\");
+    if (txt.includes(\"\\r\")) process.exit(1);
+    return JSON.parse(txt);
+  };
+  const s = read(\"saver\"), r = read(\"reviewer\"), sh = read(\"shipper\"), cu = read(\"client-update\");
+  if (s.name !== \"Night Saver\") process.exit(1);
+  const nightly = s.schedules.find((x) => x.title === \"Nightly state save\");
+  if (!nightly || nightly.schedule.type !== \"fixed_time\" || nightly.schedule.timeOfDay !== \"23:15\") process.exit(1);
+  if (s.picture.kind !== \"emoji\" || s.picture.emoji !== \"S\") process.exit(1);
+  if (!s.soul.includes(\"SOUL_EXTRA_MARKER\")) process.exit(1);
+  if (\"projects\" in s || \"soulExtra\" in s) process.exit(1);
+  if (r.schedules[0].schedule.type !== \"interval\" || r.schedules[0].schedule.everyMs !== 2700000) process.exit(1);
+  if (cu.schedules.length !== 0) process.exit(1);
+  if (!s.agents.includes(\"CORE_RULE_MARKER\") || s.agents.includes(\"DOD_RULE_MARKER\")) process.exit(1);
+  if (!cu.agents.includes(\"CORE_RULE_MARKER\") || cu.agents.includes(\"DOD_RULE_MARKER\")) process.exit(1);
+  if (!r.agents.includes(\"CORE_RULE_MARKER\") || !r.agents.includes(\"DOD_RULE_MARKER\")) process.exit(1);
+  if (!sh.agents.includes(\"CORE_RULE_MARKER\") || !sh.agents.includes(\"DOD_RULE_MARKER\")) process.exit(1);
+" "$(native_path "$T3ND/bots/templates")"'
+check 't3 live bot folders unchanged after install' 'contains "$T/t3-existing-bots/x/SOUL.md" "live code soul" && contains "$T/t3noir-existing-bots/x/SOUL.md" "live noir soul"'
+
+run "$KC" "$HT3" --harness claude
 check 't3 second run: Nothing to change' '[ "$CODE" = 0 ] && hasf "Done. Nothing to change."'
 printf '{"bad":true}\n' > "$T3D/bots/templates/kit-saver/template.json"
-run "$K" "$HT3" --harness claude
-check 't3 overwrite: updated and backed up' '[ "$CODE" = 0 ] && hasf "update  $T3D/bots/templates/kit-saver/template.json" && cmp -s "$T3D/bots/templates/kit-saver/template.json" "$K/templates/bots/starters/saver/template.json"'
-run "$K" "$HT3" --harness claude --uninstall
-check 't3 uninstall: removes kit-* and empty templates dir' '[ "$CODE" = 0 ] && [ ! -e "$T3D/bots/templates" ]'
-check 't3 uninstall: leaves unrelated bots/ folder alone' '[ -f "$T3D/bots/other-bot/SOUL.md" ] && contains "$T3D/bots/other-bot/SOUL.md" keep'
+run "$KC" "$HT3" --harness claude
+check 't3 overwrite: updated and backed up' '[ "$CODE" = 0 ] && hasf "update  $T3D/bots/templates/kit-saver/template.json" && contains "$T3D/bots/templates/kit-saver/template.json" "Night Saver"'
+run "$KC" "$HT3" --harness claude --uninstall
+check 't3 uninstall: removes kit-* from both homes' '[ "$CODE" = 0 ] && [ ! -e "$T3D/bots/templates" ] && [ ! -e "$T3ND/bots/templates" ]'
+check 't3 uninstall: leaves unrelated and live bots alone' '[ -f "$T3D/bots/other-bot/SOUL.md" ] && contains "$T3D/bots/other-bot/SOUL.md" keep && contains "$T/t3-existing-bots/x/SOUL.md" "live code soul" && contains "$T/t3noir-existing-bots/x/SOUL.md" "live noir soul"'
+
+# --- Only one home when T3NOIR_HOME is missing
+HT3O=$T/home-t3-one
+T3O=$T/t3-one-only
+T3NM=$T/t3noir-missing
+mkdir -p "$HT3O" "$T3O"
+TEST_T3_HOME=$T3O
+TEST_T3_NOIR_HOME=$T3NM
+run "$KC" "$HT3O" --harness claude
+check 't3noir missing: installs to T3CODE_HOME only and creates nothing for T3NOIR' '[ "$CODE" = 0 ] && [ -f "$T3O/bots/templates/kit-saver/template.json" ] && [ ! -e "$T3NM" ] && hasf "T3 Noir not found"'
+
+# --- Missing bots-core.md and dod.md emit one-line notes and still install
+KNN=$T/kit-no-notes
+make_kit "$KNN"
+rm -f "$KNN/templates/bots/bots-core.md" "$KNN/templates/bots/dod.md"
+HT3NN=$T/home-t3-nonotes
+T3NN=$T/t3-nonotes
+mkdir -p "$HT3NN" "$T3NN"
+TEST_T3_HOME=$T3NN
+TEST_T3_NOIR_HOME=$T3NM
+run "$KNN" "$HT3NN" --harness claude
+check 't3 missing core/dod: prints notes and installs' '[ "$CODE" = 0 ] && hasf "bots-core.md not found" && hasf "dod.md not found" && [ -f "$T3NN/bots/templates/kit-saver/template.json" ]'
 
 HT3M=$T/home-t3-missing
 T3M=$T/t3-missing
 mkdir -p "$HT3M"
 TEST_T3_HOME=$T3M
+TEST_T3_NOIR_HOME=$T3NM
 run "$K" "$HT3M" --harness claude
-check 't3 missing home: exit 0, skipped and creates nothing' '[ "$CODE" = 0 ] && hasf "bot templates skipped" && [ ! -e "$T3M" ]'
+check 't3 missing both homes: exit 0, skipped and creates nothing' '[ "$CODE" = 0 ] && hasf "bot templates skipped" && [ ! -e "$T3M" ] && [ ! -e "$T3NM" ]'
 TEST_T3_HOME=
+TEST_T3_NOIR_HOME=
 
 echo
 echo "PASS: $PASS  FAIL: $FAIL"

@@ -19,6 +19,9 @@ const ALLOWED_KEYS = new Set([...REQUIRED_KEYS, ...OPTIONAL_KEYS]);
 const NEEDS_VALUES = ['nothing', 'GitHub via gh'];
 const LEVEL_VALUES = ['watch', 'report', 'work', 'ship'];
 const PICTURE_KINDS = ['mascot', 'emoji', 'initial'];
+// Mascots and tiles the T3 Noir fork ships (apps/web/src/components/bots/mascots/catalog.ts).
+export const MASCOTS = ['owl', 'squirrel', 'cat', 'beaver', 'hedgehog', 'duck', 'raccoon', 'fox', 'bunny', 'bear', 'panda', 'axolotl', 'chick', 'hamster', 'sloth', 'frog', 'mushroom', 'ghost', 'robot'];
+export const TILES = ['sunshine', 'peach', 'blush', 'lilac', 'periwinkle', 'sky', 'mint', 'meadow', 'sand', 'mist'];
 const ID_RE = /^kit-[a-z0-9-]+$/;
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -102,6 +105,13 @@ export function validateBotTemplate(data, folderName) {
       errors.push('picture must be an object');
     } else if (!PICTURE_KINDS.includes(data.picture.kind)) {
       errors.push(`picture.kind must be one of ${PICTURE_KINDS.join(', ')} (got ${JSON.stringify(data.picture.kind)})`);
+    } else {
+      if (data.picture.kind === 'mascot' && !MASCOTS.includes(data.picture.mascot)) {
+        errors.push(`picture.mascot must be one of ${MASCOTS.join(', ')} (got ${JSON.stringify(data.picture.mascot)})`);
+      }
+      if (Object.hasOwn(data.picture, 'tile') && !TILES.includes(data.picture.tile)) {
+        errors.push(`picture.tile must be one of ${TILES.join(', ')} (got ${JSON.stringify(data.picture.tile)})`);
+      }
     }
   }
 

@@ -1,11 +1,13 @@
 ---
 name: bots
-description: Set up a bot, a named agent with its own folder (SOUL.md, MEMORY.md, AGENTS.md) that runs on a schedule or a webhook. Works on stock T3 Code (Lite) or in a private T3 Code fork with a Bots feature (Full). Use when the user says "bot", "make a bot", "nightly job", "scheduled agent", or wants an agent to work without being asked each time.
+description: Set up a bot, a named agent with its own folder (SOUL.md, MEMORY.md, AGENTS.md) that runs on a schedule or a webhook, or a whole crew from local/crew.json. Works on stock T3 Code (Lite) or in a private T3 Code fork with a Bots feature (Full). Use when the user says "bot", "make a bot", "crew", "nightly job", "scheduled agent", or wants an agent to work without being asked each time.
 ---
 
 # Bots
 
 A bot is an agent with a name, a folder and a memory. It wakes up on a timer or a webhook, reads its own files, does one job, writes down what it learned and reports back. Every run is a normal T3 Code thread, so the owner can open it, watch it, stop it or take over.
+
+Every bot and crew member follows `rules/BOTS.md` (stop list, stages, Definition of Done, bot manners). Kit templates carry its core inline, because some models load no rule files.
 
 Use this skill for repeat or unattended work: a nightly save, a review of every new pull request, a daily client update. For a one-off job, just do the job. For work with stages and approvals in the middle, T3's workflows fit better (see "When not to use").
 
@@ -25,7 +27,7 @@ Use this skill for repeat or unattended work: a nightly save, a review of every 
 
 Start with Lite. Move to Full only if the owner runs the fork. Both use the same four files in the bot folder, so a Lite bot folder can move to Full later.
 
-**Full tier note.** Full needs the owner's private fork. T3 Code's `TRADEMARK.md` forbids sharing a build that still says "T3 Code". Any build shared with other people must be rebranded and clearly marked unofficial. This kit does not ship the fork. Crews (a team of bots on one job) and the `feature` skill's "run as crew" are not available yet: the fork deferred them.
+**Full tier note.** Full needs the owner's private fork. T3 Code's `TRADEMARK.md` forbids sharing a build that still says "T3 Code". Any build shared with other people must be rebranded and clearly marked unofficial. This kit does not ship the fork. Crews (Manager, Fixer, Tester, Reviewer, Researcher, optional Improver) are described in `local/crew.json` and `rules/BOTS.md` section 13; the fork's one-click **Set up from Agent-kit** button (fork task R8.9.3) and crew runs land with the fork's R8 work.
 
 ## Safe defaults
 
@@ -43,7 +45,7 @@ An unattended run in Ask first mode waits for an approval in its thread. That is
 
 ## Lite tier: set up a bot
 
-1. **Pick the job.** Use a starter from `templates/bots/starters/` (`saver`, `reviewer`, `shipper`, `client-update`) or write your own. One bot, one job.
+1. **Pick the job.** Use a starter from `templates/bots/starters/` (see "Starters"; `saver`, `reviewer`, `shipper` and `client-update` have a Lite `TASK.md`) or write your own. One bot, one job.
 2. **Make the folder.** Copy `templates/bots/` files (`SOUL.md`, `MEMORY.md`, `AGENTS.md`, `bot.json`) to `~/bots/<name>/` and replace every `<placeholder>`. Copy the starter's `SOUL.md` over the template `SOUL.md`. Keep real names, tokens and client data out of these files.
 3. **Pick the T3 project.** The task runs in a T3 project. For a bot that works on a repo, use that repo's project. For a bot with no repo, add the bot folder itself as a project. A task in a repo project reads the bot folder by absolute path, and the first read of a path outside the project may need the owner's approval.
 4. **Check the permission mode.** The scheduled run uses the project's and environment's settings. Make sure new threads in that project start in Ask first, or the mode the owner chose.
@@ -61,7 +63,7 @@ Do not schedule anything without the owner's "yes" on the exact task: project, s
 ## Full tier: set up a bot
 
 1. **Turn it on.** Settings → Labs → **Bots**. A Bots page and a Bots sidebar section appear. The switch is per environment; a bot runs on the environment where it was made.
-2. **Pick a template.** Settings → Bots → **New bot**. The gallery shows the fork's built-ins (Manager, Saver, Reviewer, CI fixer, Bug hunter, Shipper, Janitor, Client update) and, after the kit installer ran, the kit starters under **Agent-kit** (`kit-saver`, `kit-reviewer`, `kit-shipper`, `kit-client-update`). Prefer a template over **Blank bot**. One bot, one job.
+2. **Pick a template.** Settings → Bots → **New bot**. The gallery shows the fork's built-ins (Manager, Saver, Reviewer, CI fixer, Bug hunter, Shipper, Janitor, Client update) and, after the kit installer ran, the 14 kit starters under **Agent-kit** (`kit-manager`, `kit-reviewer`, `kit-saver` and the rest; see "Starters"). A kit template replaces the fork built-in with the same job, so a project never gets two Reviewers. Prefer a template over **Blank bot**. One bot, one job.
 3. **Pick projects.** Tick only the projects the job needs. Leave **All projects on this machine** off unless the job is a machine-wide summary (Manager).
 4. **Create it.** A template bot starts **paused** with every schedule **off**, so nothing runs or spends tokens yet.
 5. **Check the Access tab.** Keep the template's level unless the owner asks for more (see "Pick a level"). Set budgets (runs per day, threads at once). Keep **Push without asking** off.
@@ -88,6 +90,20 @@ Merging to main, deploying, publishing, deleting, force-pushing, touching secret
 
 **Export** on a bot's page gives a `<slug>.t3bot.json` file (memory only when **Include memory** is ticked). It never holds tokens, Who can ask lists, project ids or folder paths. **Import bot** loads one paused, with schedules off, no projects, and asking before tools and pushes. Review it before turning it on.
 
+## Set up everything from Agent-kit
+
+1. **Interview.** `setup` asks which bots each project wants and writes git-ignored `local/crew.json` (schema `schemas/crew.schema.json`, example `rules/crew.example.json`). Projects are named by path; no secrets, tokens or Who can ask lists go in it.
+2. **Check.** `node tools/validate-crew.mjs` checks template ids, routing roles, `maxActive` (at most 3), Improver off and `fullAccess` / `autoMerge` false unless the owner said yes.
+3. **Install.** The installer renders each kit starter with `templates/bots/bots-core.md` (and `templates/bots/dod.md` for Reviewer, Tester, Shipper and Fixer) into `<home>/bots/templates/kit-<name>/template.json` for `~/.t3` and `~/.t3noir` (or `T3CODE_HOME` / `T3NOIR_HOME`), when they exist. It backs up first and never touches live bot folders.
+4. **Create.** In the fork, **Set up from Agent-kit** creates each missing bot, paused with schedules off. Until that button ships, make each bot from the gallery by hand (Full tier steps 2 to 10).
+5. **Turn on.** One bot and one schedule at a time, with a watched first run, as in Full tier step 8.
+
+Default schedule grid (local time, staggered for the 3-bot cap): 08:00 Saver morning state, 08:30 weekdays Guard, 09:00 weekdays Manager brief, 09:00 to 18:00 weekdays Reviewer every 2 h and CI fixer every 30 min, Monday 10:00 Deps, Monday 10:30 Janitor, 17:30 weekdays Client update, 22:00 Saver nightly state.
+
+## Images
+
+Bots never draw art. A job that needs a picture asks for the `image` routing role: a Codex child signed in with ChatGPT that writes only to `assets/images/` and logs each prompt in `assets/images/PROMPTS.md`. The role never falls back to another model; with no Codex, the bot leaves a marked placeholder and says so. Brief fields and sizes: `skills/standards/visual-assets.md`.
+
 ## Memory rules
 
 - `MEMORY.md` holds one dated line per lasting fact: `- 2026-11-26: <fact>`.
@@ -112,18 +128,30 @@ Summarized from `skills/standards/ai-agent-security.md` (OWASP Top 10 for LLM Ap
 
 ## Starters
 
-| Starter | Job | Trigger |
-|---|---|---|
-| `saver` | Rewrite `docs/STATE.md` (`handoff` save) | Nightly |
-| `reviewer` | Review each new pull request with the `audit` skill. Reports only. | GitHub webhook, or a 15-minute poll |
-| `shipper` | Run the `ship` checklist up to the "yes" | On request |
-| `client-update` | Draft the day's client progress summary (`client` skill) | Weekdays, end of day |
+All start paused with schedules off; the trigger applies once the owner turns it on.
 
-Each starter folder has a `SOUL.md` and a `TASK.md` with the schedule or trigger, the loader prompt and the exact `schedule_task` input.
+| Starter | Level | Job | Default trigger | Routing role |
+|---|---|---|---|---|
+| `manager` | Report | Daily brief, crew board, Monday delivery numbers | Weekdays 09:00 | lead |
+| `reviewer` | Report | Review each new PR against the Definition of Done. Reports only. | Every 2 h, weekdays 09:00 to 18:00 | auditor |
+| `ci-fixer` | Ship | Fix a red CI run on its own branch, PR after a "yes" | Every 30 min, weekdays 09:00 to 18:00 | implementation |
+| `bug-hunter` | Work | Reproduce a bug with a failing test, then fix | On request or label `bug` | implementation |
+| `shipper` | Report | Run the `ship` checklist up to the "yes" | On request | bulk |
+| `saver` | Work (docs only) | Rewrite `docs/STATE.md`; morning state as Secretary | 22:00 nightly, 08:00 morning | bulk |
+| `janitor` | Report | Stale branches, worktrees, TODOs, debt list | Monday 10:30 | bulk |
+| `client-update` | Report | Draft the day's client progress summary | Weekdays 17:30 | researcher |
+| `deps` | Work | Weekly grouped dependency updates; never merges | Monday 10:00 | bulk |
+| `guard` | Watch | Free scanners (gitleaks, osv-scanner or `npm audit`); file and line only, never the secret | Weekdays 08:30 | bulk |
+| `fixer` | Work | Crew builder: one task, one worktree, small PR | Crew task or `@mention` | implementation |
+| `tester` | Work | Crew QA: full suite and web checks | Crew task | bulk |
+| `researcher` | Watch | Crew research and docs lookups | Crew task | researcher |
+| `improver` | Work | One small change per try after a merge; opt-in | After a merge | implementation |
+
+Each starter folder has a `template.json` for the Full tier gallery. `saver`, `reviewer`, `shipper` and `client-update` also have a `SOUL.md` and a `TASK.md` with the Lite loader prompt and the exact `schedule_task` input.
 
 ## When not to use
 
 - A one-off job: do it now.
 - Stages, waiting for approval, or code between agent steps: use T3 workflows (`docs/user/workflows.md` in T3 Code).
 - A job that needs other people to ask the bot from Slack with a Who can ask list, or a level and project limits enforced by the app: that needs the Full tier.
-- A team of bots on one job (a Crew): not available yet. Run the `feature` skill with normal workers instead.
+- A team of bots on one job (a crew) for small work: the lead does it (GLOBAL §3). A crew costs about 15 times the tokens; use one only for an approved non-trivial build (GLOBAL §13).

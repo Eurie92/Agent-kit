@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Install Agent-kit for a user, or change their setup. Interviews them one question at a time, writes local/MODELS.md, local/routing.json and local/PREFS.md, runs the installer and verifies. Use when the user says "setup", "set up Agent-kit", "install Agent-kit", or wants to change their models, auditor or chat style.
+description: Install Agent-kit for a user, or change their setup. Interviews them one question at a time, writes local/MODELS.md, local/routing.json, local/PREFS.md and optionally local/crew.json, runs the installer and verifies. Use when the user says "setup", "set up Agent-kit", "install Agent-kit", or wants to change their models, auditor, chat style, image route or bots.
 ---
 
 # Setup
@@ -45,6 +45,14 @@ Show one short list, or say "no clashes" in one line.
    - xhigh for planning and hard bugs, medium for the rest (recommended);
    - always high.
 7. **Personal rules (optional).** Anything to always or never do? For example "never use X for UI" or "always ask before adding a package".
+8. **Image route (optional).** Do you want app icons, logos, illustrations and mascots made by Codex (ChatGPT sign-in)?
+   - yes, when Codex is signed in (recommended if they have ChatGPT): adds the `image` role with `noFallback: true`;
+   - no: the lead leaves marked placeholders instead.
+
+   With yes, check `codex login status`; if it fails, ask the user to run `codex logout` then `codex login` themselves. Then make sure the image tool is on: `codex features list` shows `image_generation`; if it is off, `codex features enable image_generation`.
+9. **Bots (optional, T3 Code or T3 Noir).** For each project path: which bots? Offer the default set (Saver, Reviewer, Guard, Deps) and the crew (Manager, Fixer, Tester, Reviewer, Researcher; Saver as Secretary; Improver off). Use the default times in `skills/bots/SKILL.md`. Ask separately, and record a yes only when given, for: Improver on, `fullAccess`, `autoMerge`. Every bot starts paused.
+
+   With Guard, offer to install the free scanners it uses (`gitleaks`, `osv-scanner`); never install without a yes. A missing scanner is reported as skipped, never as a pass.
 
 If you cannot ask interactively (for example, a headless run), stop and ask for all the answers in one message.
 
@@ -67,6 +75,8 @@ Show, then wait for "yes":
 - **`local/routing.json`.** The same routing, machine-readable, so hosts such as T3 Code do not parse the Markdown table. Build it from the same answers and write it in the same step as `MODELS.md`. Format below.
 - **Keep the two in sync.** Every later setup change rewrites both files from the new answers. If you edit one by hand for any reason, update the other in the same change. Never leave them different.
 - **`local/PREFS.md`.** Use the format below.
+- **Image role.** With a yes on Q8, add to `roles` in `routing.json`: `"image": { "provider": "codex", "model": "<id from orchestrator_capabilities>", "runsOn": "Child thread, Codex (ChatGPT sign-in)", "providerInstanceId": "codex", "noFallback": true }`, and an "Image" row in `MODELS.md`.
+- **`local/crew.json`.** With answers to Q9, build it from `rules/crew.example.json` (schema `schemas/crew.schema.json`). Projects by path; no secrets, tokens or Who can ask lists.
 - Create `local/` if it is missing. Never commit it.
 
 ## 6. Install
@@ -74,8 +84,10 @@ Show, then wait for "yes":
 - **Windows.** From the kit folder, run `powershell -ExecutionPolicy Bypass -File install\install.ps1 -DryRun -Harness <list>`.
 - **macOS or Linux.** From the kit folder, run `bash install/install.sh --dry-run --harness <list>`.
 - Show the output, then run it again without the dry-run option. Paste both outputs.
+- The installer also renders the kit bot templates (using `local/crew.json` when it exists) into `~/.t3` and `~/.t3noir`, each only if it exists. In T3 Noir, the user then clicks **Set up from Agent-kit** on the Bots page; every bot starts paused.
 
 ## 7. Verify
+- With a crew file, run `node tools/validate-crew.mjs` and paste the output; it must say `ok`.
 - From the kit folder, run `node tools/validate-routing.mjs` and paste the output. It must say `ok` for `local/routing.json`. With pools, also run `node tools/next-account.mjs --status` and paste it. If `node` is not installed, say so and skip this check.
 - Ask the user to open a new thread and say `boot`. Or start a fresh child thread, ask it for its routing and chat style, and paste the answer. If neither is possible, check that the rule files now contain the `local/` text or imports.
 - Reply with:

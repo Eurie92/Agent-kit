@@ -128,6 +128,29 @@ expect('validator: prototype keys are unknown fields', () => {
   return validateRouting(r).some((e) => e.includes('unknown field "constructor"')) ? '' : JSON.stringify(validateRouting(r));
 });
 expect('pick: prototype role name is refused', () => { try { pick(routing(), empty, 'constructor', { now: NOW }); return 'no error'; } catch { return ''; } });
+expect('image role: codex account returns empty options', () => {
+  const r = routing();
+  r.roles.image = { provider: 'codex', model: 'codex-default', effort: 'high', providerInstanceId: 'codex', noFallback: true };
+  const p = pick(r, empty, 'image', { now: NOW });
+  return eq([p.target, p.providerInstanceId, p.model, p.options], ['delegate_task', 'codex', 'codex-default', {}]);
+});
+expect('image role: noFallback with spent codex returns target none', () => {
+  const r = routing();
+  r.roles.image = { provider: 'codex', model: 'codex-default', providerInstanceId: 'codex', noFallback: true };
+  const p = pick(r, spend(['codex'], r), 'image', { now: NOW });
+  return eq([p.target, p.skipped.map((s) => s.id)], ['none', ['codex']]);
+});
+expect('image role: noFallback with unavailable codex returns target none', () => {
+  const r = routing();
+  r.roles.image = { provider: 'codex', model: 'codex-default', providerInstanceId: 'codex', noFallback: true };
+  const p = pick(r, empty, 'image', { now: NOW, available: [{ kind: 'claudeAgent', id: 'team2' }] });
+  return eq([p.target, p.skipped.map((s) => s.id)], ['none', ['codex']]);
+});
+expect('noFallback on pooled role skips whenEmpty and fallback', () => {
+  const r = routing();
+  r.roles.bulk.noFallback = true;
+  return eq(pick(r, spend(['ag1', 'ag2', 'ag3'], r), 'bulk', { now: NOW }).target, 'none');
+});
 
 // CLI: --spent writes state, the next pick skips it, --clear forgets it.
 expect('CLI round trip', () => {

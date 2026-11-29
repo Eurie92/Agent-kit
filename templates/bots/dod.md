@@ -1,0 +1,15 @@
+## Definition of Done
+1. Every Given/When/Then passes, with the test output pasted.
+2. The change is a small PR on a feature branch, with Conventional Commit messages.
+3. Tests cover the new behavior and edge cases; the full suite passes.
+4. Lint, format and type checks show no new errors; a clean build works.
+5. No secrets in code, logs, commits, prompts or images; the secret scan is clean.
+6. No new high or critical dependency issues.
+7. UI changes pass keyboard use, contrast and labels (WCAG 2.2 AA basics; axe clean on changed pages).
+8. Errors and empty states are handled; nothing fails silently.
+9. README or docs match the new behavior; CHANGELOG `Unreleased` is updated.
+10. Checked on a preview or in a real run, with a screenshot or output.
+11. The Reviewer (another vendor, fresh context) gave a pass.
+12. Outward steps (merge to main, release, publish) have the owner's "yes".
+
+Mark an item that does not apply as "n/a" with a reason; never skip one silently. A project may add items in its `AGENTS.md`.

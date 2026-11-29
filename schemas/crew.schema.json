@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Eurie92/Agent-kit/schemas/crew.schema.json",
+  "title": "Agent-kit crew and bots config (local/crew.json)",
+  "description": "Personal bot and crew configuration written by the setup skill. The installer renders kit starter templates from this file, and T3 Noir reads it for one-click bot setup.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "defaults", "bots", "crews"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "defaults": { "$ref": "#/$defs/defaults" },
+    "bots": {
+      "description": "Standing bots to render and create from kit templates.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/bot" }
+    },
+    "crews": {
+      "description": "Per-project crew role mappings.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/crew" }
+    },
+    "approvals": { "$ref": "#/$defs/approvals" }
+  },
+  "$defs": {
+    "isoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD) or UTC/offset timestamp.",
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d))?$"
+    },
+    "projectPath": {
+      "description": "Project directory path, portable (~/) or absolute.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["replyLanguage", "paused", "fullAccess", "autoMerge"],
+      "properties": {
+        "replyLanguage": { "enum": ["en", "tl"] },
+        "paused": { "type": "boolean" },
+        "fullAccess": { "type": "boolean" },
+        "autoMerge": { "type": "boolean" }
+      }
+    },
+    "picture": {
+      "description": "Bot avatar, matching template.json picture shape.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["mascot", "emoji", "initial"] },
+        "mascot": { "enum": ["owl", "squirrel", "cat", "beaver", "hedgehog", "duck", "raccoon", "fox", "bunny", "bear", "panda", "axolotl", "chick", "hamster", "sloth", "frog", "mushroom", "ghost", "robot"] },
+        "emoji": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "initial": { "type": "string", "minLength": 1, "maxLength": 8 },
+        "tile": { "enum": ["sunshine", "peach", "blush", "lilac", "periwinkle", "sky", "mint", "meadow", "sand", "mist"] }
+      }
+    },
+    "scheduleOverride": {
+      "description": "Schedule setting: fixed daily time, interval in minutes, or disabled.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["timeOfDay"],
+          "properties": {
+            "timeOfDay": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["everyMinutes"],
+          "properties": {
+            "everyMinutes": { "type": "integer", "minimum": 1, "maximum": 10080 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["off"],
+          "properties": {
+            "off": { "const": true }
+          }
+        }
+      ]
+    },
+    "bot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["template", "name", "projects", "schedules"],
+      "properties": {
+        "template": {
+          "type": "string",
+          "pattern": "^kit-[a-z0-9-]+$"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "projects": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/projectPath" }
+        },
+        "schedules": {
+          "type": "object",
+          "propertyNames": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "additionalProperties": { "$ref": "#/$defs/scheduleOverride" }
+        },
+        "picture": { "$ref": "#/$defs/picture" },
+        "soulExtra": { "type": "string", "maxLength": 4000 }
+      }
+    },
+    "crewRoleValue": {
+      "description": "A routing role name or \"off\".",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+      "not": { "const": "saver-bot" }
+    },
+    "secretaryRoleValue": {
+      "description": "A routing role name, \"off\", or \"saver-bot\".",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,39}$"
+    },
+    "crew": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project", "roles", "maxActive"],
+      "properties": {
+        "project": { "$ref": "#/$defs/projectPath" },
+        "roles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "manager",
+            "fixer",
+            "tester",
+            "reviewer",
+            "researcher",
+            "secretary",
+            "improver"
+          ],
+          "properties": {
+            "manager": { "$ref": "#/$defs/crewRoleValue" },
+            "fixer": { "$ref": "#/$defs/crewRoleValue" },
+            "tester": { "$ref": "#/$defs/crewRoleValue" },
+            "reviewer": { "$ref": "#/$defs/crewRoleValue" },
+            "researcher": { "$ref": "#/$defs/crewRoleValue" },
+            "secretary": { "$ref": "#/$defs/secretaryRoleValue" },
+            "improver": { "$ref": "#/$defs/crewRoleValue" }
+          }
+        },
+        "maxActive": { "type": "integer", "minimum": 1, "maximum": 3 }
+      }
+    },
+    "approvals": {
+      "description": "Owner approval dates for guarded capabilities.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fullAccess": { "$ref": "#/$defs/isoDate" },
+        "autoMerge": { "$ref": "#/$defs/isoDate" },
+        "improver": { "$ref": "#/$defs/isoDate" }
+      }
+    }
+  }
+}

@@ -15,7 +15,7 @@
       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
     },
     "roles": {
-      "description": "One entry per layer. Verifier is optional: when absent, hosts use the auditor, then the advisor.",
+      "description": "One entry per layer. Auditor, verifier and image are optional: when verifier is absent, hosts use the auditor, then the advisor.",
       "type": "object",
       "additionalProperties": false,
       "required": ["advisor", "lead", "implementation", "bulk", "researcher"],
@@ -26,7 +26,8 @@
         "bulk": { "$ref": "#/$defs/role" },
         "researcher": { "$ref": "#/$defs/role" },
         "auditor": { "$ref": "#/$defs/role" },
-        "verifier": { "$ref": "#/$defs/role" }
+        "verifier": { "$ref": "#/$defs/role" },
+        "image": { "$ref": "#/$defs/role" }
       }
     },
     "leadEffort": {
@@ -71,7 +72,8 @@
             "bulk": { "$ref": "#/$defs/modelId" },
             "researcher": { "$ref": "#/$defs/modelId" },
             "auditor": { "$ref": "#/$defs/modelId" },
-            "verifier": { "$ref": "#/$defs/modelId" }
+            "verifier": { "$ref": "#/$defs/modelId" },
+            "image": { "$ref": "#/$defs/modelId" }
           }
         }
       }
@@ -119,6 +121,10 @@
         "pool": {
           "description": "Name of an entry in pools. The role tries those accounts in order. When providerInstanceId is also set, it must be one of them (older tools read only providerInstanceId).",
           "$ref": "#/$defs/poolName"
+        },
+        "noFallback": {
+          "description": "true: never use fallback or a pool's whenEmpty for this role.",
+          "type": "boolean"
         }
       }
     },
@@ -175,7 +181,8 @@
             "bulk": { "$ref": "#/$defs/modelId" },
             "researcher": { "$ref": "#/$defs/modelId" },
             "auditor": { "$ref": "#/$defs/modelId" },
-            "verifier": { "$ref": "#/$defs/modelId" }
+            "verifier": { "$ref": "#/$defs/modelId" },
+            "image": { "$ref": "#/$defs/modelId" }
           }
         }
       }

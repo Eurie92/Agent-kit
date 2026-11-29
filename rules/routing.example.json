@@ -8,7 +8,8 @@
     "implementation": { "provider": "claude", "model": "claude-sonnet-5-5", "runsOn": "Child thread, second Claude account", "providerInstanceId": "claudeTeam2" },
     "bulk": { "provider": "claude", "model": "claude-haiku-5-5", "runsOn": "Child thread, second Claude account", "providerInstanceId": "claudeTeam2" },
     "researcher": { "provider": "claude", "model": "claude-sonnet-5-5", "runsOn": "Child thread, second Claude account", "providerInstanceId": "claudeTeam2" },
-    "auditor": { "provider": "claude", "model": "claude-fable-5-2", "effort": "high", "runsOn": "Child thread, second Claude account, fresh context", "providerInstanceId": "claudeTeam2" }
+    "auditor": { "provider": "claude", "model": "claude-fable-5-2", "effort": "high", "runsOn": "Child thread, second Claude account, fresh context", "providerInstanceId": "claudeTeam2" },
+    "image": { "provider": "codex", "model": "codex-default", "runsOn": "Child thread, Codex (ChatGPT sign-in)", "providerInstanceId": "codex", "noFallback": true }
   },
   "leadEffort": { "planning": "xhigh", "default": "medium" },
   "excludedModels": [],
