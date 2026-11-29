@@ -1,6 +1,6 @@
 # Spec (draft): Improver v2 and the Anti-slop bot (kit v0.8.0)
 
-Status: **draft, 2026-11-29. Waits for the owner's approval. Nothing is built.** Written from three read-only research jobs (Gemini 4 Hydrogen, 2026-11-29): hill-climbing code loops, AI slop in code, and AI slop in UI and writing. The owner plans to add more bots to v0.8.0 after the T3 Noir update; they go in "More bots (owner to add)" before the build starts.
+Status: **approved 2026-11-29 with every recommendation (Q1 to Q13); plan in `docs/PLAN.md`; not built yet.** Written from three read-only research jobs (Gemini 4 Hydrogen, 2026-11-29): hill-climbing code loops, AI slop in code, and AI slop in UI and writing. The owner plans to add more bots to v0.8.0 after the T3 Noir update; they go in "More bots (owner to add)" before the build starts.
 
 ## Part A: plain language (owner approves this part)
 

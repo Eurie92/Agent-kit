@@ -1,3 +1,23 @@
+# Plan: Improver v2 and the Anti-slop bot (v0.8.0)
+
+Spec: `docs/SPEC-v0.8-improver-anti-slop.md` (approved 2026-11-29 with every recommendation, Q1 to Q13; Balanced). Branch: `feat/v0.8-improver-anti-slop`. More bots from the owner may be added to the spec before task 2 starts.
+
+| # | Task | Who | Verify |
+|---|---|---|---|
+| 1 | Spike (read-only, 30 min): impeccable command-line tool with JSON output; knip and jscpd flags for changed files only; can a scheduled T3 task start a child in the same worktree | Researcher | Short report with sources; spec B4/B5 updated if an answer changes them |
+| 2 | Rules and skill text: BOTS §6 rewrite, §11 item 4, §12 anti-slop manners; `templates/bots/dod.md` item 4; GLOBAL §1 one line; `skills/anti-slop/SKILL.md`, `code.md`, `ui.md`, `writing.md`; link from `ui-visual-design.md` | Lead | Read-through; rules in own words with source links (D44) |
+| 3 | `schemas/improver.schema.json`, `tools/validate-improver.mjs`, `tools/test-validate-improver.mjs`, `check.sh` line | Implementation | Spec G/W/T 13; `node tools/test-validate-improver.mjs` passes |
+| 4 | `tools/improver.mjs` (`baseline`, `try`, `status`) and `tools/test-improver.mjs` on a temp git repo with fake score commands; `check.sh` line | Implementation (parallel with 5) | Spec G/W/T 1 to 12 each have a passing test |
+| 5 | `tools/slop-scan.mjs` and `tools/test-slop-scan.mjs`; `check.sh` line | Implementation (parallel with 4) | Spec G/W/T 14 to 16 each have a passing test |
+| 6 | Starters: Improver v2 (calls the script, fresh child per try when possible), new `anti-slop` (panda, mint, Report, webhook and poll, weekly debt scan), Fixer self-check; validator test count 15; `kit-anti-slop` in crew schema and validator | Implementation | `node tools/test-validate-bot-templates.mjs`, `node tools/test-validate-crew.mjs`; G/W/T 17 to 20 covered by the loader text and checked by hand |
+| 7 | Wiring: `feature` skill self-check step; `bots` skill starters table (15 rows); `setup` Q9 default set plus the Improver score question | Lead | Read-through |
+| 8 | README, CHANGELOG `[Unreleased]` v0.8.0, STATE, spec status | Lead | Read-through; no private paths or names (D26) |
+| 9 | Proof: `bash tools/check.sh`, both installer tests | Bulk | Pass output pasted (G/W/T 21) |
+| 10 | Audit of `tools/improver.mjs` (runs config commands, resets git) | Auditor, fresh context | Findings fixed or answered |
+| 11 | Pull request; CI green on Linux, macOS, Windows; merge with the owner's "yes"; tag v0.8.0 when the owner says so | Lead | PR link, CI state |
+
+Later, in the fork after R8.1 and R8.2: the app reads `improver.json`, runs the score itself and enforces the write-deny list; Improver tries on the board; Anti-slop in **Set up from Agent-kit**.
+
 # Plan: macOS/Linux installer and public scrub (v0.4.0)
 
 Spec: `docs/SPEC.md`, first section (scope Balanced, picked 2026-11-24). Branch: `feat/cross-platform`.
