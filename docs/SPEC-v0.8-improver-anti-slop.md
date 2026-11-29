@@ -176,6 +176,7 @@ Recommendation: **Balanced.** Its key safety step is that a script, not the AI, 
 - **Noise and style fights.** Guard: changed lines only, one comment, Polish goes to the brief, the owner's voice wins, and a project can adjust the word list.
 - **Untrusted code.** Linters run repo config files. Guard: those tools run on trusted branches only.
 - **Prompt injection.** Pull request text can carry orders. Guard: as for every bot (BOTS §8), the prompt carries only the repo name and the link.
+- **A dishonest bot.** The Improver has a shell, so it can run git itself; `improver.mjs` only stops an honest bot. Audit (2026-11-29) fixes: renames and non-ASCII paths are checked on both sides, protected patterns match at any depth, `--main` cannot point at the bot's branch, resets go only to a commit in the branch's history, and baseline needs a clean worktree. Still open: changes to git-ignored files (for example `node_modules`) are not seen, `runs: 1` makes the noise check a no-op, a timed-out command can leave child processes, and one try can overshoot `maxMinutes`. Guard: the Reviewer re-checks the full diff of every Improver pull request and the score is measured again from `main` in CI or by the owner before merge; the fork moves the score run into the app (Later).
 
 ### How "done" is judged (Given/When/Then)
 

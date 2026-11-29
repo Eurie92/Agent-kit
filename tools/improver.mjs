@@ -26,24 +26,39 @@ const BUILTIN_PROTECTED_BASE = [
   '**/__tests__/**',
   'test/**',
   'tests/**',
+  '**/test/**',
+  '**/tests/**',
+  '**/test_*.py',
+  '**/*_test.py',
+  '**/*_test.go',
+  '**/conftest.py',
+  '**/pytest.ini',
+  '**/tox.ini',
   '**/fixtures/**',
   '**/__mocks__/**',
   '**/__snapshots__/**',
   '.github/**',
   '.gitlab-ci.yml',
   '**/*.config.*',
-  'tsconfig*.json',
-  '.eslintrc*',
-  'pyproject.toml',
-  'setup.cfg',
-  'package.json',
-  'package-lock.json',
-  'pnpm-lock.yaml',
-  'yarn.lock',
+  '**/tsconfig*.json',
+  '**/.eslintrc*',
+  '**/.babelrc*',
+  '**/.npmrc',
+  '**/pyproject.toml',
+  '**/setup.cfg',
+  '**/package.json',
+  '**/package-lock.json',
+  '**/pnpm-lock.yaml',
+  '**/yarn.lock',
   '**/*.lock',
-  'requirements*.txt',
-  '.env*',
+  '**/requirements*.txt',
+  '**/go.mod',
+  '**/go.sum',
+  '**/.env*',
 ];
+
+// Test and build output can be large; the default 1 MB buffer would fail a passing run.
+const MAX_BUFFER = 256 * 1024 * 1024;
 
 const TSV_HEADER = 'time\tcommit\tscore\tchange_pct\tstatus\treason\tnote\n';
 const NUMBER_RE = /^-?\d+(\.\d+)?([eE][-+]?\d+)?$/;
@@ -88,11 +103,15 @@ function out(obj, code = 0) {
 }
 
 function git(args, cwd = process.cwd()) {
-  return spawnSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  return spawnSync('git', ['-c', 'core.quotePath=false', ...args], {
+    cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: MAX_BUFFER,
+  });
 }
 
 function runShell(cmd, timeoutMs, cwd) {
-  return spawnSync(cmd, { cwd, shell: true, timeout: timeoutMs, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  return spawnSync(cmd, {
+    cwd, shell: true, timeout: timeoutMs, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: MAX_BUFFER,
+  });
 }
 
 function parseScoreStdout(stdout) {
@@ -193,6 +212,13 @@ function checkGuards(configName, mainBranch) {
   }
   const root = resolve(topRes.stdout.trim());
 
+  if (mainBranch.startsWith('-') || mainBranch.startsWith('improver/') || mainBranch === branch) {
+    return { ok: false, reason: `--main "${mainBranch}" must be the trusted default branch` };
+  }
+  if (configName.startsWith('-')) {
+    return { ok: false, reason: `--config "${configName}" is not a path` };
+  }
+
   const cfgPath = normPath(configName);
   const showRes = git(['show', `${mainBranch}:${cfgPath}`], root);
   if (showRes.status !== 0) {
@@ -264,8 +290,13 @@ function getLastKept(sessionRows) {
 }
 
 function resetWorktree(commit, root) {
-  git(['reset', '--hard', commit], root);
-  git(['clean', '-fd'], root);
+  // Only reset to a commit already in this branch's history, so a stale or edited log cannot drop kept work.
+  const anc = git(['merge-base', '--is-ancestor', commit, 'HEAD'], root);
+  if (anc.status !== 0) throw new Error(`refusing reset: ${commit} is not an ancestor of HEAD`);
+  const reset = git(['reset', '--hard', commit], root);
+  if (reset.status !== 0) throw new Error(`git reset failed: ${reset.stderr.trim()}`);
+  const clean = git(['clean', '-fd'], root);
+  if (clean.status !== 0) throw new Error(`git clean failed: ${clean.stderr.trim()}`);
 }
 
 function countLines(buf) {
@@ -279,10 +310,10 @@ function countLines(buf) {
 }
 
 function inspectDiff(lastKeptCommit, root) {
-  const nameRes = git(['diff', '--name-only', lastKeptCommit], root);
+  const nameRes = git(['diff', '--no-renames', '--name-only', lastKeptCommit], root);
   const untrackedRes = git(['ls-files', '--others', '--exclude-standard'], root);
-  const numstatRes = git(['diff', '--numstat', lastKeptCommit], root);
-  const patchRes = git(['diff', '-U0', lastKeptCommit], root);
+  const numstatRes = git(['diff', '--no-renames', '--numstat', lastKeptCommit], root);
+  const patchRes = git(['diff', '--no-renames', '-U0', lastKeptCommit], root);
 
   const trackedChanged = nameRes.stdout.split(/\r?\n/).filter(Boolean).map(normPath);
   const untracked = untrackedRes.stdout.split(/\r?\n/).filter(Boolean).map(normPath);
@@ -353,6 +384,10 @@ function metaPathFor(logPath) {
 
 function handleBaseline(guard, logPath) {
   const { root, config } = guard;
+  const dirty = git(['status', '--porcelain'], root);
+  if (dirty.status !== 0 || dirty.stdout.trim() !== '') {
+    return out({ status: 'refused', reason: 'baseline needs a clean worktree; commit or remove changes first' }, 2);
+  }
   const timeoutMs = config.budget.minutesPerTry * 60000;
   const res = measure(config.score.command, config.score.runs, timeoutMs, root);
   if (!res.ok) {
@@ -511,6 +546,10 @@ function handleTry(guard, logPath, note) {
     }
     keepStatus = 'keep';
   } else if (Math.abs(rawChangePct) < minGain && diff.netRemovedLines >= 10) {
+    // Small losses must not add up across simplifications: stay within minGain of the baseline.
+    const baselineScore = Number(session[0].score);
+    const vsBaseline = computeChanges(baselineScore, newScore, config.score.direction).gainPct;
+    if (vsBaseline <= -minGain) return discard('simplify drifts below baseline', newScore, roundedChangePct);
     keepStatus = 'keep-simplify';
   } else {
     return discard(gainPct < 0 ? 'score worsened' : 'gain below minGainPercent', newScore, roundedChangePct);
@@ -665,5 +704,9 @@ function main(argv) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  process.exitCode = main(process.argv.slice(2));
+  try {
+    process.exitCode = main(process.argv.slice(2));
+  } catch (e) {
+    process.exitCode = out({ status: 'error', reason: String(e?.message ?? e) }, 3);
+  }
 }

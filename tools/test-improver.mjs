@@ -318,6 +318,57 @@ try {
       res.stdout,
     );
   }
+  // Audit fixes: renames, non-ASCII names, nested config, --main guard, stale log commit
+  {
+    const dir = mkdtempSync(join(tempRoot, 'audit-'));
+    const { repoDir, wtDir } = setupRepo(dir, makeConfig({ allow: ['**'] }), '100');
+    mkdirSync(join(repoDir, 'tests'), { recursive: true });
+    writeFileSync(join(repoDir, 'tests', 'a.test.js'), 'it("x", () => {});\n', 'utf8');
+    git(repoDir, ['add', '-A']);
+    git(repoDir, ['commit', '-m', 'add test']);
+    git(wtDir, ['merge', '--ff-only', 'main']);
+    const logPath = join(dir, 'log.tsv');
+    const baseRes = runImprover(wtDir, ['baseline', '--log', logPath]);
+    check('audit: baseline succeeds', baseRes.json?.status === 'baseline', baseRes.stdout);
+
+    git(wtDir, ['mv', 'tests/a.test.js', 'src/a.js']);
+    writeFileSync(join(wtDir, 'value.txt'), '50\n', 'utf8');
+    const renameRes = runImprover(wtDir, ['try', '--note', 'move test away', '--log', logPath]);
+    check(
+      'audit: rename out of a protected path is rejected',
+      renameRes.json?.status === 'rejected' && existsSync(join(wtDir, 'tests', 'a.test.js')),
+      renameRes.stdout,
+    );
+
+    writeFileSync(join(wtDir, 'tests', 'é.js'), 'x\n', 'utf8');
+    writeFileSync(join(wtDir, 'value.txt'), '50\n', 'utf8');
+    const accentRes = runImprover(wtDir, ['try', '--note', 'accent name', '--log', logPath]);
+    check('audit: non-ASCII file under tests/ is rejected', accentRes.json?.status === 'rejected', accentRes.stdout);
+
+    mkdirSync(join(wtDir, 'src', 'pkg'), { recursive: true });
+    writeFileSync(join(wtDir, 'src', 'pkg', 'package.json'), '{}\n', 'utf8');
+    writeFileSync(join(wtDir, 'value.txt'), '50\n', 'utf8');
+    const nestedRes = runImprover(wtDir, ['try', '--note', 'nested manifest', '--log', logPath]);
+    check('audit: nested package.json is protected', nestedRes.json?.status === 'rejected', nestedRes.stdout);
+
+    const mainFlagRes = runImprover(wtDir, ['status', '--log', logPath, '--main', 'improver/t']);
+    check('audit: --main on an improver branch is refused', mainFlagRes.code === 2 && mainFlagRes.json?.status === 'refused', mainFlagRes.stdout);
+
+    const stale = readFileSync(logPath, 'utf8').split('\n');
+    const cols = stale[1].split('\t');
+    cols[1] = '0000000000000000000000000000000000000000';
+    stale[1] = cols.join('\t');
+    writeFileSync(logPath, stale.join('\n'), 'utf8');
+    writeFileSync(join(wtDir, 'value.txt'), '50\n', 'utf8');
+    mkdirSync(join(wtDir, 'src', 'pkg'), { recursive: true });
+    writeFileSync(join(wtDir, 'src', 'pkg', 'package.json'), '{}\n', 'utf8');
+    const staleRes = runImprover(wtDir, ['try', '--note', 'stale log', '--log', logPath]);
+    check(
+      'audit: reset to a commit outside HEAD history is refused',
+      staleRes.code === 3 && staleRes.json?.status === 'error' && existsSync(join(wtDir, 'src', 'pkg', 'package.json')),
+      staleRes.stdout,
+    );
+  }
 } finally {
   rmSync(tempRoot, { recursive: true, force: true });
 }
