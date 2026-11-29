@@ -63,7 +63,7 @@ Do not schedule anything without the owner's "yes" on the exact task: project, s
 ## Full tier: set up a bot
 
 1. **Turn it on.** Settings → Labs → **Bots**. A Bots page and a Bots sidebar section appear. The switch is per environment; a bot runs on the environment where it was made.
-2. **Pick a template.** Settings → Bots → **New bot**. The gallery shows the fork's built-ins (Manager, Saver, Reviewer, CI fixer, Bug hunter, Shipper, Janitor, Client update) and, after the kit installer ran, the 14 kit starters under **Agent-kit** (`kit-manager`, `kit-reviewer`, `kit-saver` and the rest; see "Starters"). A kit template replaces the fork built-in with the same job, so a project never gets two Reviewers. Prefer a template over **Blank bot**. One bot, one job.
+2. **Pick a template.** Settings → Bots → **New bot**. The gallery shows the fork's built-ins (Manager, Saver, Reviewer, CI fixer, Bug hunter, Shipper, Janitor, Client update) and, after the kit installer ran, the 15 kit starters under **Agent-kit** (`kit-manager`, `kit-reviewer`, `kit-saver` and the rest; see "Starters"). A kit template replaces the fork built-in with the same job, so a project never gets two Reviewers. Prefer a template over **Blank bot**. One bot, one job.
 3. **Pick projects.** Tick only the projects the job needs. Leave **All projects on this machine** off unless the job is a machine-wide summary (Manager).
 4. **Create it.** A template bot starts **paused** with every schedule **off**, so nothing runs or spends tokens yet.
 5. **Check the Access tab.** Keep the template's level unless the owner asks for more (see "Pick a level"). Set budgets (runs per day, threads at once). Keep **Push without asking** off.
@@ -145,7 +145,8 @@ All start paused with schedules off; the trigger applies once the owner turns it
 | `fixer` | Work | Crew builder: one task, one worktree, small PR | Crew task or `@mention` | implementation |
 | `tester` | Work | Crew QA: full suite and web checks | Crew task | bulk |
 | `researcher` | Watch | Crew research and docs lookups | Crew task | researcher |
-| `improver` | Work | One small change per try after a merge; opt-in | After a merge | implementation |
+| `improver` | Work | One small change per try after a merge; `tools/improver.mjs` keeps or undoes it by the score in `improver.json`; opt-in | After a merge | implementation |
+| `anti-slop` | Report | Slop check on each pull request (code, UI, writing), one edited comment; weekly debt list | Every 2 h, weekdays 09:00 to 18:00 (or webhook); Monday 11:00 | bulk |
 
 Each starter folder has a `template.json` for the Full tier gallery. `saver`, `reviewer`, `shipper` and `client-update` also have a `SOUL.md` and a `TASK.md` with the Lite loader prompt and the exact `schedule_task` input.
 

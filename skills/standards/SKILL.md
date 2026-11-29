@@ -18,6 +18,8 @@ description: Library of proven standards per field (design, security, accessibil
 | Web security (webhook signatures, OAuth/PKCE, secrets, rate limits, SSRF, ASVS, logging) | `web-security.md` | written |
 | AI agent security (prompt injection, excessive agency, approvals, identity, credential isolation, exfiltration, audit, kill switch, multi-agent design) | `ai-agent-security.md` | written |
 | Visual assets (app icons, favicons, generated images, alt text, provenance) | `visual-assets.md` | written |
+| Exercise science (training volume, frequency, effort, rest, progression, beginner programs, machine safety) | `exercise-science.md` | written |
+| Nutrition and energy targets (BMR, TDEE, deficits, floors, protein, BMI) | `nutrition-energy.md` | written |
 
 Fields known to need a sheet: accessibility (full; the UI sheets hold the WCAG 2.2 AA basics), payments, privacy/data protection.
 

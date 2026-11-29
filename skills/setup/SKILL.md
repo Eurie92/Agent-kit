@@ -50,7 +50,7 @@ Show one short list, or say "no clashes" in one line.
    - no: the lead leaves marked placeholders instead.
 
    With yes, check `codex login status`; if it fails, ask the user to run `codex logout` then `codex login` themselves. Then make sure the image tool is on: `codex features list` shows `image_generation`; if it is off, `codex features enable image_generation`.
-9. **Bots (optional, T3 Code or T3 Noir).** For each project path: which bots? Offer the default set (Saver, Reviewer, Guard, Deps) and the crew (Manager, Fixer, Tester, Reviewer, Researcher; Saver as Secretary; Improver off). Use the default times in `skills/bots/SKILL.md`. Ask separately, and record a yes only when given, for: Improver on, `fullAccess`, `autoMerge`. Every bot starts paused.
+9. **Bots (optional, T3 Code or T3 Noir).** For each project path: which bots? Offer the default set (Saver, Reviewer, Guard, Deps, Anti-slop) and the crew (Manager, Fixer, Tester, Reviewer, Researcher; Saver as Secretary; Improver off). Use the default times in `skills/bots/SKILL.md`. Ask separately, and record a yes only when given, for: Improver on, `fullAccess`, `autoMerge`. If the owner turns the Improver on, ask which one score it should raise for that project (for example bundle size, Lighthouse score, test run time), then write `improver.json` in the project root from `rules/improver.example.json` (schema `schemas/improver.schema.json`), show it, and set its `approved` date only after the owner says yes. Check it with `node tools/validate-improver.mjs improver.json`. Every bot starts paused.
 
    With Guard, offer to install the free scanners it uses (`gitleaks`, `osv-scanner`); never install without a yes. A missing scanner is reported as skipped, never as a pass.
 

@@ -5,7 +5,7 @@ These rules apply in every project and every harness. Project rules (`AGENTS.md`
 ## 1. Talk
 - Chat replies use the chat style and language in `local/PREFS.md`; with none set, plain and short. Under 150 words unless the user asks for depth. Code, paths, commands and error names stay exact.
 - Reply in English by default, even when the user writes in another language. Switch only when the user asks for another language. This applies to every agent: the lead, workers and bots.
-- Files you write (specs, plans, docs, commits, PRs) use normal English.
+- Files you write (specs, plans, docs, commits, PRs) use normal English, without AI-slop tells (list in `skills/anti-slop/writing.md`).
 - Answer what was asked, then stop. A question gets an answer, not a code change.
 - Give a reason only when it changes the user's decision. A bare list beats paragraphs.
 - Options come with cost and a recommendation. The user picks.

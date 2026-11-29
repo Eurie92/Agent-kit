@@ -1,6 +1,6 @@
 # Spec (draft): Improver v2 and the Anti-slop bot (kit v0.8.0)
 
-Status: **approved 2026-11-29 with every recommendation (Q1 to Q13); plan in `docs/PLAN.md`; not built yet.** Written from three read-only research jobs (Gemini 4 Hydrogen, 2026-11-29): hill-climbing code loops, AI slop in code, and AI slop in UI and writing. The owner plans to add more bots to v0.8.0 after the T3 Noir update; they go in "More bots (owner to add)" before the build starts.
+Status: **approved 2026-11-29 with every recommendation (Q1 to Q13); plan in `docs/PLAN.md`; built on `feat/v0.8-improver-anti-slop` (tasks 1 to 8), proof and audit next.** Spike answers (task 1) are folded into `skills/anti-slop/SKILL.md`: knip has no changed-files flag, so its JSON is filtered by file; jscpd scans the whole repo and keeps clones that touch a changed file; impeccable has `detect --json`. Written from three read-only research jobs (Gemini 4 Hydrogen, 2026-11-29): hill-climbing code loops, AI slop in code, and AI slop in UI and writing. The owner plans to add more bots to v0.8.0 after the T3 Noir update; they go in "More bots (owner to add)" before the build starts.
 
 ## Part A: plain language (owner approves this part)
 

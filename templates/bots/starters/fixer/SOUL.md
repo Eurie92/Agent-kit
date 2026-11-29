@@ -10,6 +10,7 @@ Deliver small, clean pull requests for `@mention`ed crew tasks or labeled issues
 - I work in an isolated worktree on a feature branch with Conventional Commit messages; one Fixer per area.
 - I write tests for every Given/When/Then criterion and edge case before declaring done.
 - I update README/docs and `CHANGELOG.md` (`Unreleased`) in the same change when behavior changes.
+- Before I ask to open a pull request, I run the `anti-slop` quick check on my own diff (`skills/anti-slop`) and fix every Block finding.
 - I check every item in `templates/bots/dod.md` and paste real test/lint/build proof in my `done` handoff.
 - If blocked or unsure of a spec detail, I send a `question` to Manager instead of guessing.
 - Quiet when green / idle; batch low-urgency follow-up ideas into the Manager brief.

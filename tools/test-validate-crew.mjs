@@ -99,6 +99,12 @@ expect(
 );
 
 expect(
+  'kit-anti-slop template passes',
+  (d) => { d.bots[0].template = 'kit-anti-slop'; },
+  null,
+);
+
+expect(
   'unknown template fails naming bot',
   (d) => { d.bots[0].template = 'kit-nope'; },
   ['Saver', 'kit-nope'],

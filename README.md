@@ -103,6 +103,7 @@ Open a new thread in any project and talk normally. These words steer the flow:
 | *"add dark mode"* | Real feature: you pick **minimal / balanced / hardened**, approve a short spec, then it plans, builds and proves it. |
 | `/kickoff` or `kickoff` | New project: brainstorm, stack research, spec, design, plan, scaffold. |
 | `client` | Work for a paying client: brief, proposal, kickoff, design approval, build with demos, QA check, UAT sign-off, ship, handover. |
+| `slop` or `anti-slop` | Checks a diff for AI slop in code, UI and writing (fake tests, stub markers, filler words, template UI) and says what to fix. Agents run it on their own diff before a pull request. |
 | `audit` | A model from another vendor reviews the spec, plan or diff. It reports; it never edits. |
 | `ship` | Release gate: checklist, secrets scan, audit for high-stakes work, then waits for your "yes". |
 | `save` | Writes progress to `docs/STATE.md` so the next thread can `boot`. Use it at the end of a session. |
@@ -159,7 +160,9 @@ Say `bot` when you want an agent that works without being asked each time: a nig
 - **Lite** runs on stock T3 Code: a scheduled task whose prompt loads the bot folder. No fork needed.
 - **Full** is a Settings → Bots feature in a private T3 Code fork. It is not in this kit, and any build you share must be rebranded away from "T3 Code".
 - Safe defaults: owner only, Ask first, no outward action without your "yes", a kill switch you test. Every bot starts paused with schedules off.
-- **14 starters** in `templates/bots/starters/`: Manager, Reviewer, CI fixer, Bug hunter, Shipper, Saver, Janitor, Client update, Deps, Guard, and the crew roles Fixer, Tester, Researcher and Improver (opt-in).
+- **15 starters** in `templates/bots/starters/`: Manager, Reviewer, CI fixer, Bug hunter, Shipper, Saver, Janitor, Client update, Deps, Guard, Anti-slop, and the crew roles Fixer, Tester, Researcher and Improver (opt-in).
+- **Anti-slop** checks each pull request for AI slop with `tools/slop-scan.mjs` (no dependencies, runs nothing from the repo, so it is safe on a fork pull request), installed project tools on trusted pull requests, and one read with the `anti-slop` checklists. It keeps one comment per pull request.
+- **Improver** (opt-in) makes one small change per try. `tools/improver.mjs` runs the score from the project's approved `improver.json` (schema `schemas/improver.schema.json`) and keeps the change only if the score got better and the full tests pass; otherwise it undoes it.
 - **Set it all up at once.** `setup` asks which bots each project wants and writes git-ignored `local/crew.json`; the installer renders the templates into T3 Code and T3 Noir.
 - **Work like a team.** `rules/BOTS.md` holds the stages with owners and gates, one Definition of Done, bot manners (quiet when green, one comment per PR) and crew rules.
 
@@ -182,7 +185,7 @@ flowchart LR
 ```
 
 - **Rules** (`rules/GLOBAL.md` + your `local/` files) load in every thread, so they stay short.
-- **Skills** load only when a task needs them: `setup`, `kickoff`, `client`, `feature`, `handoff`, `ship`, `audit`, `playbooks`, `standards`, `bots`.
+- **Skills** load only when a task needs them: `setup`, `kickoff`, `client`, `feature`, `handoff`, `ship`, `audit`, `playbooks`, `standards`, `bots`, `anti-slop`.
 - **Project facts** live in each project's `AGENTS.md` and `docs/` (templates in `templates/project/`).
 
 **Model layers.** Pick a preset in `rules/MODELS.example.md`; yours lives in `local/MODELS.md`, with a machine-readable copy in `local/routing.json` (see [Routing file for tools](#routing-file-for-tools)). A lead model works in your thread and does small jobs itself. It hands parallel, bulk or research work to cheaper workers, asks an advisor model on rare hard calls, and can send high-stakes work to an optional outside auditor.
@@ -252,6 +255,8 @@ rules/
   routing.example.json  example of local/routing.json
 schemas/
   routing.schema.json   JSON Schema for local/routing.json
+  crew.schema.json      JSON Schema for local/crew.json
+  improver.schema.json  JSON Schema for a project's improver.json
 local/                  your settings, git-ignored (written by setup)
 skills/
   setup/                interview → local/ → install → verify
@@ -264,6 +269,7 @@ skills/
   playbooks/            per project type: web, bot, extension, app, ...
   standards/            proven standards per field, cited in specs
   bots/                 named agents on a schedule or webhook (Lite and Full)
+  anti-slop/            slop checklists for code, UI and writing
 templates/project/      AGENTS.md + docs (STATE, SPEC, PLAN, DECISIONS, LESSONS, RESEARCH)
 templates/client/       BRIEF, PROPOSAL, QA, UAT, HANDOVER for client work
 templates/bots/         SOUL, MEMORY, AGENTS, bot.json + four starter bots
@@ -271,6 +277,8 @@ install/                install.ps1, install.sh and their tests
 tools/check.sh          repo checks (also run by CI)
 tools/validate-routing.mjs   checks routing JSON against the schema (and its test)
 tools/next-account.mjs       picks a worker's account from a pool, skips spent ones (and its test)
+tools/improver.mjs           Improver keep-or-undo by score: baseline, try, status (and its test)
+tools/slop-scan.mjs          slop scan of added lines in a diff (and its test)
 docs/                   this kit's own spec, plan, decisions and lessons
 ```
 </details>

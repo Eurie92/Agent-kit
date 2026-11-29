@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Repo checks for contributors and CI. Run from anywhere: bash tools/check.sh
 # Checks: skill front matter, nothing tracked under local/, ASCII-only PowerShell files,
-# shell syntax, relative links in Markdown files, and routing/bot-template JSON (needs node).
+# shell syntax, relative links in Markdown files, routing/bot-template/crew/improver JSON,
+# and the improver and slop-scan tools (needs node).
 cd "$(dirname "$0")/.." || exit 1
 FAILS=0
 fail() { echo "FAIL $*"; FAILS=$((FAILS + 1)); }
@@ -50,7 +51,8 @@ if [ -s "${TMPDIR:-/tmp}/agent-kit-links.$$" ]; then
 fi
 rm -f "${TMPDIR:-/tmp}/agent-kit-links.$$"
 
-# 6. Routing files match schemas/routing.schema.json, and starter bot templates are valid.
+# 6. Routing, crew and improver files match their schemas, starter bot templates are valid,
+#    and the improver and slop-scan tests pass.
 if command -v node >/dev/null 2>&1; then
   node tools/validate-routing.mjs || fail "routing file(s) do not match schemas/routing.schema.json"
   node tools/test-validate-routing.mjs >/dev/null || fail "tools/test-validate-routing.mjs failed (run it to see why)"
@@ -60,6 +62,10 @@ if command -v node >/dev/null 2>&1; then
   node tools/validate-crew.mjs || fail "crew file(s) do not match schemas/crew.schema.json"
   node tools/test-validate-crew.mjs >/dev/null || fail "tools/test-validate-crew.mjs failed (run it to see why)"
   node tools/test-render-bot-template.mjs >/dev/null || fail "tools/test-render-bot-template.mjs failed (run it to see why)"
+  node tools/validate-improver.mjs rules/improver.example.json || fail "rules/improver.example.json does not match schemas/improver.schema.json"
+  node tools/test-validate-improver.mjs >/dev/null || fail "tools/test-validate-improver.mjs failed (run it to see why)"
+  node tools/test-improver.mjs >/dev/null || fail "tools/test-improver.mjs failed (run it to see why)"
+  node tools/test-slop-scan.mjs >/dev/null || fail "tools/test-slop-scan.mjs failed (run it to see why)"
 else
   echo "note: node not found, skipping routing and bot template checks"
 fi

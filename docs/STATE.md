@@ -1,21 +1,22 @@
 # State
-Updated: 2026-11-29 · Branch: docs/v0.8-plan · Last commit: fd62b38 feat(bots): bots like a real team, image route and crew setup (v0.7.0) (#15)
+Updated: 2026-11-29 · Branch: feat/v0.8-improver-anti-slop · Last commit: 052b329 docs(plan): approve v0.8.0 spec and add the task plan
 
 ## Now
-Kit v0.8.0 plan drafted in `docs/SPEC-v0.8-improver-anti-slop.md`: Improver v2 (hill climbing with a script that decides keep or undo) and a new Anti-slop bot (code, UI and writing). Approved with every recommendation (D42 to D46); task plan at the top of `docs/PLAN.md`. Nothing is built. The owner will add more bots to v0.8.0 after the T3 Noir update.
+Kit v0.8.0 (Improver v2 and Anti-slop) is built on `feat/v0.8-improver-anti-slop`, `docs/PLAN.md` tasks 1 to 8. `bash tools/check.sh` passes. Not committed yet. Next: installer tests (task 9), audit of `tools/improver.mjs` (task 10), then commit, push and pull request (task 11).
 
 ## Done this session
+- v0.8.0 build: `tools/improver.mjs`, `tools/slop-scan.mjs`, `tools/validate-improver.mjs` and their tests (wired into `tools/check.sh`); `skills/anti-slop/`; Improver v2 and new Anti-slop starters; Fixer and `feature` self-check; `bots` and `setup` skills; BOTS §6/§11/§12, GLOBAL §1; README and CHANGELOG.
 - Kit v0.7.0 "bots like a real team" merged to `main` as PR #15 (`fd62b38`), CI green on all checks. Built from `docs/SPEC-v0.7-bots-images.md` except phase 1 and phase 8 (below).
 - v0.8.0 research (three read-only Gemini 4 Hydrogen jobs): hill-climbing loops, code slop, UI and writing slop. Findings are in the v0.8 spec.
 
 ## Next
-1. Owner adds any more bots to the v0.8 spec, then build `docs/PLAN.md` v0.8.0 tasks 1 to 11 on `feat/v0.8-improver-anti-slop`.
+1. v0.8.0: tasks 9 to 11 in `docs/PLAN.md` (installer tests, audit, PR; merge and tag need the owner's yes).
 2. v0.7 phase 1 Codex spike: Codex now shows in T3 (option `reasoningEffort`); confirm the sign-in works, record the model id, then fill `optionsFor('codex')` in `tools/next-account.mjs`.
 3. v0.7 phase 8 fork work (R8.9.3 Set up from Agent-kit, R8.9.4 Codex image worker, R8.9.5 scheduler checks) after fork R8.1 and R8.2 land.
 4. Tag v0.7.0 when the owner says so.
 
 ## Blockers
-- none. The v0.8 build starts when the owner says build.
+- none.
 
 ## Open decisions
 - none

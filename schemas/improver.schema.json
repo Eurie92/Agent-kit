@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Eurie92/Agent-kit/schemas/improver.schema.json",
+  "title": "Agent-kit improver config (improver.json)",
+  "description": "Project-level hill-climbing configuration for tools/improver.mjs, read from the main branch.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["score", "fullTests", "approved"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "direction", "runs", "minGainPercent"],
+      "properties": {
+        "command": { "type": "string", "minLength": 1 },
+        "direction": { "enum": ["lower", "higher"] },
+        "runs": { "type": "integer", "minimum": 1, "maximum": 9, "default": 1 },
+        "minGainPercent": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "mustNotWorsen": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "command", "direction", "runs", "tolerancePercent"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "command": { "type": "string", "minLength": 1 },
+          "direction": { "enum": ["lower", "higher"] },
+          "runs": { "type": "integer", "minimum": 1, "maximum": 9, "default": 1 },
+          "tolerancePercent": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "fastChecks": {
+      "type": "array",
+      "default": [],
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "fullTests": { "type": "string", "minLength": 1 },
+    "allow": {
+      "type": "array",
+      "default": ["**"],
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "protect": {
+      "type": "array",
+      "default": [],
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "maxChangedLines": { "type": "integer", "minimum": 1, "default": 80 },
+    "maxFiles": { "type": "integer", "minimum": 1, "default": 3 },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {
+        "maxTries": 20,
+        "maxMinutes": 60,
+        "minutesPerTry": 10,
+        "missesToStop": 5,
+        "crashesToStop": 3,
+        "target": null
+      },
+      "properties": {
+        "maxTries": { "type": "integer", "minimum": 1, "default": 20 },
+        "maxMinutes": { "type": "integer", "minimum": 1, "default": 60 },
+        "minutesPerTry": { "type": "number", "exclusiveMinimum": 0, "default": 10 },
+        "missesToStop": { "type": "integer", "minimum": 1, "default": 5 },
+        "crashesToStop": { "type": "integer", "minimum": 1, "default": 3 },
+        "target": { "type": ["number", "null"], "default": null }
+      }
+    },
+    "approved": {
+      "description": "Owner approval date in ISO YYYY-MM-DD format.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+  }
+}

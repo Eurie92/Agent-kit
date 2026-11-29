@@ -3,6 +3,15 @@
 All notable changes to this kit. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Added (v0.8.0, Improver v2 and Anti-slop)
+- Improver v2: hill climbing with a script that decides. `tools/improver.mjs` (`baseline`, `try`, `status`) runs the score command from the project's approved `improver.json`, keeps a try only when the score beats the baseline by the set margin and the full tests pass, and otherwise resets the change. It refuses tries that touch protected paths (tests, CI, tool config, manifests, `.env*`, `improver.json`). New `schemas/improver.schema.json`, `rules/improver.example.json`, `tools/validate-improver.mjs`, with tests run by `tools/check.sh`. The Improver starter calls the script; `setup` asks for the score when the owner turns the Improver on.
+- Anti-slop: new `skills/anti-slop/` (three levels, Block, Fix or explain, Polish; checklists for code, UI and writing, in the kit's own words with sources) and `tools/slop-scan.mjs`, a zero-dependency scanner of added lines that runs nothing from the repo, with `slop-ignore: <reason>` and a `.slop.json` read from the base branch. New `anti-slop` starter (Report level, panda on mint): one edited comment per pull request, project tools only on trusted pull requests, a weekly debt list in the Manager brief. It is in `setup`'s default bot set and starts paused.
+- Standards sheets for exercise science and nutrition and energy.
+
+### Changed (v0.8.0)
+- Slop is stopped earlier: GLOBAL §1, Definition of Done item 4, the `feature` skill's verify step and the Fixer starter run the anti-slop quick check on their own diff before a pull request. `rules/BOTS.md` §6 describes the Improver v2 loop and §12 the anti-slop manners.
+- 15 kit starters; the crew validator knows `kit-anti-slop`.
+
 ### Added (v0.7.0, bots like a real team)
 - `rules/BOTS.md`: rules for bots and crews: outward stop list, handoffs, Improver loop, memory, images and untrusted text, limits, 9 stages with owners and gates, a 12-item Definition of Done, bot manners and crew rules. GLOBAL §13 "Bots and crew" points to it; the `feature` and `ship` skills use its Definition of Done.
 - Image route: optional `image` routing role (Codex, ChatGPT sign-in) with `noFallback`, so images never fall back to another model. GLOBAL §4 explains it; `next-account.mjs` and `validate-routing.mjs` honor it, with tests. New `skills/standards/visual-assets.md` (app icons, adaptive icons, manifest icons, favicons, WCAG 2.2 1.1.1 and 1.4.11, provenance).
