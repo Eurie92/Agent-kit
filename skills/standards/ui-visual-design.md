@@ -65,5 +65,7 @@ Each needs a reason in the brief to use:
 - The same fade-up entrance on every section.
 Source: https://github.com/pbakaus/impeccable and https://github.com/ibelick/ui-skills
 
+Reviewing a change for these: see the UI checklist in `skills/anti-slop/ui.md` (levels and scanner rules).
+
 ## Rules worth keeping
 - (none yet)

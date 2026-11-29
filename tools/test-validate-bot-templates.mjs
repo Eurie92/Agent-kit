@@ -115,10 +115,10 @@ expect('rejects non-boolean allProjects and docsOnly', () => {
   return ok ? '' : JSON.stringify(r);
 });
 
-expect('validates new starters (guard, deps, manager) and all 14 shipped starters', () => {
+expect('validates new starters (guard, deps, manager) and all 15 shipped starters', () => {
   const startersDir = join(kit, 'templates', 'bots', 'starters');
   const out = execFileSync(process.execPath, [validator, startersDir], { encoding: 'utf8' });
-  if (!out.includes('(14 bot template(s))')) return `expected 14 starters, got: ${out}`;
+  if (!out.includes('(15 bot template(s))')) return `expected 15 starters, got: ${out}`;
   for (const name of ['guard', 'deps', 'manager']) {
     const data = JSON.parse(readFileSync(join(startersDir, name, 'template.json'), 'utf8'));
     const root = mkdtempSync(join(tmpdir(), `bot-${name}-`));

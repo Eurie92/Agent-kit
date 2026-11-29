@@ -1,0 +1,14 @@
+{
+  "score": { "command": "npm run -s size:gzip", "direction": "lower", "runs": 1, "minGainPercent": 1 },
+  "mustNotWorsen": [
+    { "name": "test time", "command": "node scripts/test-time.mjs", "direction": "lower", "runs": 3, "tolerancePercent": 5 }
+  ],
+  "fastChecks": ["npm run -s lint", "npm run -s typecheck"],
+  "fullTests": "npm test",
+  "allow": ["src/**"],
+  "protect": [],
+  "maxChangedLines": 80,
+  "maxFiles": 3,
+  "budget": { "maxTries": 20, "maxMinutes": 60, "minutesPerTry": 10, "missesToStop": 5, "crashesToStop": 3, "target": null },
+  "approved": "2026-12-01"
+}

@@ -21,5 +21,7 @@
 - Thresholds: Lighthouse as the median of 3 runs; screenshot diffs only above a set pixel share.
 - Plain tools decide (tests, scanners, linters); AI reads their output and acts only when a check fails.
 - A missing tool is reported as "skipped: <tool> missing", never as a pass.
+- Untrusted pull requests (from a fork, or by anyone but the owner and the crew) get only checks that run nothing from the repo. Linters load config files, and those are code.
+- Suggest fixes; never push to someone else's branch unless the owner turned that on.
 
 Full rules: rules/BOTS.md in Agent-kit.
