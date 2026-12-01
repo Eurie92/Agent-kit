@@ -1,3 +1,17 @@
+# Plan: bot company (v0.10)
+
+Spec: `docs/SPEC-v0.10-bot-company.md` (approved 2026-12-01; Balanced). Branch: `feat/bot-company`.
+
+| # | Task | Verify |
+|---|---|---|
+| 1 | Spike: can a scheduled run call `run_scheduled_task_now` on a paused task | Target task `lastRunStatus` "succeeded" (D54); spike tasks deleted |
+| 2 | `tools/board.mjs` + test (AC 9 to 12) | `node tools/test-board.mjs` |
+| 3 | `tools/crew-preset.mjs` + test (AC 1 to 3) | `node tools/test-crew-preset.mjs`; Company output passes `validate-crew` |
+| 4 | `tools/lite-bots.mjs` + test (AC 4 to 8) | `node tools/test-lite-bots.mjs`; dry run on a real Company crew |
+| 5 | Manager at Work, worker board lines, Lite "Needs you" wording, `<KIT_DIR>` paths (AC 13, 14) | `check-templates`, `validate-bot-templates` |
+| 6 | `setup` Q9, `bots` skill, templates README, README, CHANGELOG, DECISIONS D51 to D54, `check.sh` (AC 15) | Read-through; `bash tools/check.sh` |
+| 7 | Anti-slop check, commit, PR, merge | `slop-scan` output; PR merged |
+
 # Plan: Improver v2 and the Anti-slop bot (v0.8.0)
 
 Spec: `docs/SPEC-v0.8-improver-anti-slop.md` (approved 2026-11-29 with every recommendation, Q1 to Q13; Balanced). Branch: `feat/v0.8-improver-anti-slop`. More bots from the owner may be added to the spec before task 2 starts.

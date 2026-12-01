@@ -170,11 +170,12 @@ Say `bot` when you want an agent that works without being asked each time: a nig
 - **Set it all up at once (Full only).** `setup` asks which bots each project wants and writes git-ignored `local/crew.json`; the installer renders the templates into `~/.t3` and `~/.t3noir`. Only the fork reads them; stock T3 Code ignores both.
 - **Work like a team.** `rules/BOTS.md` holds the stages with owners and gates, one Definition of Done, bot manners (quiet when green, one comment per PR) and crew rules.
 
-**Known limits (being fixed):**
-- `setup` offers a default set of five bots (Saver, Reviewer, Guard, Deps, Anti-slop). The crew (Manager, Fixer, Tester, Researcher) and the other starters must be asked for by name.
-- On Lite, `setup` does not create the bot folders or scheduled tasks for you.
-- The Manager is Report level: it writes the brief but cannot hand work to other bots outside a crew.
-- Some starter prompts say "Needs you", which exists only in the fork. On Lite the bot asks in its own thread.
+**Rosters.** `setup` offers three presets per project: **Company** (13 bots, recommended: Manager, Saver, Fixer, Tester, Reviewer, Researcher, Guard, Deps, Anti-slop, CI fixer, Bug hunter, Janitor, Shipper; Client update for client work), **Starter** (Saver, Reviewer, Guard, Deps, Anti-slop) or **Custom**. On stock T3 Code, `setup` builds every bot folder and paused scheduled task for you after one "yes" (`tools/crew-preset.mjs`, `tools/lite-bots.mjs`). The Manager hands out work through a shared board file (`tools/board.mjs`) and wakes the worker; workers have no timer of their own.
+
+**Known limits:**
+- "Needs you" is the fork's inbox. On Lite a bot asks in its own run thread.
+- Board writes from two bots at the same moment are not locked (each post is one small append; at most 3 bots run at once).
+- Company adds about 20 scheduled tasks per project to stock T3 Code's task list.
 
 See `skills/bots/SKILL.md`.
 

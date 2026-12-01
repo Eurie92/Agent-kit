@@ -56,6 +56,9 @@ if command -v node >/dev/null 2>&1; then
   node tools/test-validate-improver.mjs >/dev/null || fail "tools/test-validate-improver.mjs failed (run it to see why)"
   node tools/test-improver.mjs >/dev/null || fail "tools/test-improver.mjs failed (run it to see why)"
   node tools/test-slop-scan.mjs >/dev/null || fail "tools/test-slop-scan.mjs failed (run it to see why)"
+  node tools/test-board.mjs >/dev/null || fail "tools/test-board.mjs failed (run it to see why)"
+  node tools/test-crew-preset.mjs >/dev/null || fail "tools/test-crew-preset.mjs failed (run it to see why)"
+  node tools/test-lite-bots.mjs >/dev/null || fail "tools/test-lite-bots.mjs failed (run it to see why)"
 else
   echo "note: node not found, skipping markdown fence and link, strict frontmatter, template, routing, bot template, crew, improver and slop-scan checks and all tool tests (install Node 18+ to run them)"
 fi

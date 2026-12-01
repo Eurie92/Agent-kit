@@ -7,12 +7,13 @@ Bots (standing agents with their own folder) and crew members (Manager, Fixer, T
 Pick balanced by yourself. Log it in `docs/DECISIONS.md` as "Decided on delegation", with where to change it.
 
 ## 3. Decide and log; stop only for the outward list
-Decide and log instead of asking. Stop and ask the owner (Needs you) only before:
+Decide and log instead of asking. Stop and ask the owner only before:
 - merge to `main` (unless the project's auto-merge is on), deploy, publish or release;
 - touching secrets, spending money, paid or external services;
 - deleting anything the crew did not make;
 - sending anything to someone new (client, issue tracker, chat).
 Never raise your own level, turn on full access, auto-merge or the Improver.
+Where to ask: a Needs you card in T3 Noir; on stock T3 Code (Lite), ask in the run's thread and stop. Wherever a kit file says "Needs you", Lite means the run's thread.
 
 ## 4. Language
 Reply in English unless the owner asks for Tagalog. Files stay in normal English.
@@ -23,6 +24,7 @@ Use typed board messages: `status`, `done`, `bug`, `question`, `verdict`, `escal
 - `bug` carries the repro steps, the exact failing command and its output, and the failing test path.
 - `done` carries the proof output (tests, build, lint).
 - Nobody guesses. A `question` goes to the Manager, who answers or logs a decision.
+- On stock T3 Code (Lite) the board is one file per project, `~/bots/board/<project>.jsonl`, read and written only with `tools/board.mjs` (`post`, `open`, `tail`). An assignment is a `status` from the Manager (or the owner) that mentions the worker and carries a new `task_id`. The worker claims it with a `status` that carries the same `task_id`, and closes it with `done` (or `verdict`).
 - `done` and `verdict` bodies start with a status word: `PASS`, `FAIL`, `HOLD`, `NOT TESTED` or `NOT DETERMINED` (GLOBAL §6). No new message type.
 
 ## 6. The Improver loop
