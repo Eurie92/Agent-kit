@@ -27,7 +27,7 @@ Use this skill for repeat or unattended work: a nightly save, a review of every 
 
 Start with Lite. Move to Full only if the owner runs the fork. Both use the same four files in the bot folder, so a Lite bot folder can move to Full later.
 
-**Full tier note.** Full needs the owner's private fork. T3 Code's `TRADEMARK.md` forbids sharing a build that still says "T3 Code". Any build shared with other people must be rebranded and clearly marked unofficial. This kit does not ship the fork. Crews (Manager, Fixer, Tester, Reviewer, Researcher, optional Improver) are described in `local/crew.json` and `rules/BOTS.md` section 13; the fork's one-click **Set up from Agent-kit** button (fork task R8.9.3) and crew runs land with the fork's R8 work.
+**Full tier note.** Full needs the owner's private fork. T3 Code's `TRADEMARK.md` forbids sharing a build that still says "T3 Code". Any build shared with other people must be rebranded and clearly marked unofficial. This kit does not ship the fork. Teams are built into T3 Noir: **Add team** on a project (or the starter team card in a new thread) makes a Manager, Fixer, Tester, Reviewer, Researcher and optional Improver with no kit needed. Importing from `local/crew.json` with **Set up from Agent-kit** is optional; use it only to make the same bots on many projects at once. `crew.json` may leave out `crews`.
 
 ## Safe defaults
 
@@ -118,6 +118,8 @@ Merging to main, deploying, publishing, deleting, force-pushing, touching secret
 **Export** on a bot's page gives a `<slug>.t3bot.json` file (memory only when **Include memory** is ticked). It never holds tokens, Who can ask lists, project ids or folder paths. **Import bot** loads one paused, with schedules off, no projects, and asking before tools and pushes. Review it before turning it on.
 
 ## Set up everything from Agent-kit
+
+This import is optional. T3 Noir makes teams on its own (**Add team**); use the import to set up many bots or projects in one go.
 
 1. **Interview.** `setup` asks which bots each project wants and writes git-ignored `local/crew.json` (schema `schemas/crew.schema.json`, example `rules/crew.example.json`). Projects are named by path; no secrets, tokens or Who can ask lists go in it.
 2. **Check.** `node tools/validate-crew.mjs` checks template ids, routing roles, `maxActive` (at most 3), Improver off and `fullAccess` / `autoMerge` false unless the owner said yes.

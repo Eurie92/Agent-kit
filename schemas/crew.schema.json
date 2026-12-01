@@ -5,7 +5,7 @@
   "description": "Personal bot and crew configuration written by the setup skill. The installer renders kit starter templates from this file, and T3 Noir reads it for one-click bot setup.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "defaults", "bots", "crews"],
+  "required": ["version", "defaults", "bots"],
   "properties": {
     "$schema": { "type": "string" },
     "version": { "const": 1 },
