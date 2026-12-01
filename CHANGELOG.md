@@ -4,6 +4,9 @@ All notable changes to this kit. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Changed
+- README: fixed the broken Windows `copy` line for `routing.example.json`, listed Node.js 18+ as a requirement, said plainly that T3 Code is optional, showed what bots work where (alone, stock T3 Code, the fork), listed the current bot setup limits, and described a one-role fallback through a one-account pool.
+
 ## [0.9.0] - 2026-11-30
 Idea source: concepts from [agency-agents](https://github.com/msitarzewski/agency-agents), rewritten in the kit's own words (D47). Built from `docs/SPEC-v0.9-kit-upgrade.md`.
 

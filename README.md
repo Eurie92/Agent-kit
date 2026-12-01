@@ -32,7 +32,9 @@ Every agent tool has its own rule files, and every thread starts from zero. Agen
 
 ## Install
 
-You need **git**, plus Windows PowerShell 5.1+ (Windows) or bash (macOS, Linux; the macOS default bash 3.2 works). No admin rights.
+You need **git**, **Node.js 18+** (for the routing, crew and bot-template tools; no packages), plus Windows PowerShell 5.1+ (Windows) or bash (macOS, Linux; the macOS default bash 3.2 works). No admin rights.
+
+You do **not** need T3 Code or any fork. Rules, skills, routing and the `save`/`boot` flow work in Claude Code, Antigravity and Codex on their own. T3 Code adds worker threads on other accounts and scheduled bots (see [Bots](#bots)).
 
 ### Option 1: let your agent do it (recommended)
 
@@ -59,9 +61,7 @@ git clone https://github.com/Eurie92/Agent-kit "$HOME\Desktop\Agent-kit"
 cd "$HOME\Desktop\Agent-kit"
 mkdir local
 copy rules\MODELS.example.md local\MODELS.md   # edit: pick a preset, set your models
-copy rules
-outing.example.json local
-outing.json   # optional: same routing for tools; keep in sync with MODELS.md
+copy rules\routing.example.json local\routing.json   # optional: same routing for tools; keep in sync with MODELS.md
 notepad local\PREFS.md                          # chat style and personal rules (format in skills/setup/SKILL.md)
 powershell -ExecutionPolicy Bypass -File install\install.ps1 -DryRun   # preview
 powershell -ExecutionPolicy Bypass -File install\install.ps1           # install
@@ -157,20 +157,30 @@ Templates live in `templates/client/`.
 
 Say `bot` when you want an agent that works without being asked each time: a nightly save, a review of every new pull request, a daily client update. A bot is a named agent with its own folder (`SOUL.md` who it is, `MEMORY.md` what it learned, `AGENTS.md` its rules, `bot.json`). It wakes on a schedule or a signed webhook, does one job and reports in a normal thread.
 
-- **Lite** runs on stock T3 Code: a scheduled task whose prompt loads the bot folder. No fork needed.
-- **Full** is a Settings → Bots feature in a private T3 Code fork. It is not in this kit, and any build you share must be rebranded away from "T3 Code".
+| Where you run | What you get today |
+|---|---|
+| Claude Code, Codex or Antigravity alone | No bots yet. Do the job by hand or with a one-off worker and a brief card from `templates/briefs/`. |
+| Stock T3 Code (**Lite**) | A scheduled task (`schedule_task`) whose prompt loads the bot folder. No fork needed. Setup is by hand for now: copy the folder, fill the placeholders, paste the starter's `TASK.md` input. |
+| A private T3 Code fork with a Bots feature (**Full**) | A Bots page with levels, a **Needs you** inbox and **Set up from Agent-kit**, which reads `local/crew.json`. The fork is not in this kit, and any build you share must be rebranded away from "T3 Code". |
+
 - Safe defaults: owner only, Ask first, no outward action without your "yes", a kill switch you test. Every bot starts paused with schedules off.
 - **15 starters** in `templates/bots/starters/`: Manager, Reviewer, CI fixer, Bug hunter, Shipper, Saver, Janitor, Client update, Deps, Guard, Anti-slop, and the crew roles Fixer, Tester, Researcher and Improver (opt-in).
 - **Anti-slop** checks each pull request for AI slop with `tools/slop-scan.mjs` (no dependencies, runs nothing from the repo, so it is safe on a fork pull request), installed project tools on trusted pull requests, and one read with the `anti-slop` checklists. It keeps one comment per pull request.
 - **Improver** (opt-in) makes one small change per try. `tools/improver.mjs` runs the score from the project's approved `improver.json` (schema `schemas/improver.schema.json`) and keeps the change only if the score got better and the full tests pass; otherwise it undoes it.
-- **Set it all up at once.** `setup` asks which bots each project wants and writes git-ignored `local/crew.json`; the installer renders the templates into T3 Code and T3 Noir.
+- **Set it all up at once (Full only).** `setup` asks which bots each project wants and writes git-ignored `local/crew.json`; the installer renders the templates into `~/.t3` and `~/.t3noir`. Only the fork reads them; stock T3 Code ignores both.
 - **Work like a team.** `rules/BOTS.md` holds the stages with owners and gates, one Definition of Done, bot manners (quiet when green, one comment per PR) and crew rules.
+
+**Known limits (being fixed):**
+- `setup` offers a default set of five bots (Saver, Reviewer, Guard, Deps, Anti-slop). The crew (Manager, Fixer, Tester, Researcher) and the other starters must be asked for by name.
+- On Lite, `setup` does not create the bot folders or scheduled tasks for you.
+- The Manager is Report level: it writes the brief but cannot hand work to other bots outside a crew.
+- Some starter prompts say "Needs you", which exists only in the fork. On Lite the bot asks in its own thread.
+
+See `skills/bots/SKILL.md`.
 
 ## Images
 
 Optional. App icons, logos, illustrations and mascots go to the `image` role: a Codex child signed in with ChatGPT. It never falls back to another model; without Codex, the lead leaves a marked placeholder. Files land in `assets/images/`, with every prompt logged in `assets/images/PROMPTS.md`. Small UI icons come from the project's icon library. Turn it on with `setup`; sizes and rules are in `skills/standards/visual-assets.md`.
-
-See `skills/bots/SKILL.md`.
 
 ## How it works
 
@@ -219,7 +229,8 @@ Orchestration is for big work. On a build a strong lead finishes in under about 
 - **Where tools look.** `$AGENT_KIT_HOME/local/routing.json` if the `AGENT_KIT_HOME` environment variable is set, otherwise `~/Desktop/Agent-kit/local/routing.json`. With no file, a tool uses its own defaults.
 - **Shape.** `version`, `updatedAt`, `roles` (each `{ provider, model, effort?, runsOn?, providerInstanceId?, pool? }`), optional `leadEffort`, `excludedModels`, `excludedProviders`, `fallback` and `pools`. Schema: [`schemas/routing.schema.json`](schemas/routing.schema.json). Example: [`rules/routing.example.json`](rules/routing.example.json).
 - **Check it.** `node tools/validate-routing.mjs` validates the example and your `local/routing.json` (Node 18+, no packages). `bash tools/check.sh` runs it too. The file holds labels only, never tokens or keys, and stays git-ignored.
-- **Several accounts on one provider.** List them as a pool (for example five Antigravity accounts running Gemini 4 Hydrogen workers). Before each delegation the lead runs `node tools/next-account.mjs <role>`, which prints the account, model and options to use. When a worker fails on a usage limit, `--spent <id> <role>` marks that account and prints the next one: the rest of the pool, then the pool's `whenEmpty` account, then `fallback`. Spent accounts are kept in `local/account-state.json` until they reset, and new accounts on the same driver join on their own (`addNew`). `--status` lists them all. Details: [`rules/MODELS.example.md`](rules/MODELS.example.md#account-pools-several-accounts-for-one-provider).
+- **Several accounts on one provider.** List them as a pool (for example five Antigravity accounts running Gemini 4 Hydrogen workers). Before each delegation the lead runs `node tools/next-account.mjs <role>`, which prints the account, model and options to use. When a worker fails on a usage limit, `--spent <id> <role>` marks that account and prints the next one: the rest of the pool, then the pool's `whenEmpty` account, then `fallback`. Spent accounts are kept in `local/account-state.json` until they reset, and new accounts on the same driver join on their own (`addNew`). `--status` lists them all.
+- **A fallback for one role.** A pool can hold a single account. Give the advisor a one-account pool whose `whenEmpty` is another vendor (for example a Codex model), and the advisor moves there when its own account is out, before the shared `fallback`. Details: [`rules/MODELS.example.md`](rules/MODELS.example.md#account-pools-several-accounts-for-one-provider).
 
 <details>
 <summary><b>Where the installer writes</b></summary>
