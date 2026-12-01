@@ -96,6 +96,7 @@ Mark an item that does not apply as "n/a" with a reason; never skip one silently
 - Tests and scanners are the gate. The Reviewer's verdict is needed, but never enough alone.
 - The watchdog and budgets stop loops and runs that do not know when to stop.
 - Use a crew only for approved non-trivial builds; small work stays with the lead.
+- In T3 Noir, teams are built in (**Add team** or the starter team card). The Agent-kit import (`local/crew.json`) is optional, and `crew.json` may leave out `crews`.
 
 ## Sources
 Scrum Guide 2020 (scrumguides.org); Google Engineering Practices, code review (google.github.io/eng-practices); DORA (dora.dev); Google SRE book, postmortem culture (sre.google); Anthropic, "Building effective agents" and "How we built our multi-agent research system"; Cognition, "Don't build multi-agents"; Cemri et al., MAST (arXiv 2503.13657); Renovate noise-reduction docs; OWASP Top 10 for LLM Applications 2026; OWASP Top 10 for Agentic Applications 2026.
