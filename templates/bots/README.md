@@ -9,7 +9,7 @@ Files for the `bots` skill (`skills/bots/SKILL.md`). Copy them to a bot folder, 
 | `AGENTS.md` | Working rules for the agent in this folder. Pulls in the kit's global rules. |
 | `bot.json` | Settings. The `lite` block is for the Lite tier. |
 | `template.json` | Gallery template in each starter folder (`starters/<name>/template.json`) for the Full tier. |
-| `starters/` | Ready bots: `saver`, `reviewer`, `shipper`, `client-update`. Each has a `SOUL.md`, `TASK.md` and `template.json`. |
+| `starters/` | The 15 ready bots (see `skills/bots/SKILL.md`, "Starters"). Each has a `SOUL.md`, `TASK.md` and `template.json`. `tools/lite-bots.mjs` builds them all for stock T3 Code. |
 
 ## Use a starter
 

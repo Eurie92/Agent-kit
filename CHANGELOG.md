@@ -3,6 +3,21 @@
 All notable changes to this kit. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+Built from `docs/SPEC-v0.10-bot-company.md` (Balanced).
+
+### Added
+- Bot presets: `tools/crew-preset.mjs` builds `crew.json` for Starter (5), Company (13, with the crew entry) or Custom. `--client` adds Client update.
+- `tools/lite-bots.mjs`: builds every bot folder in `~/bots/<slug>/` and a paused `schedule_task` list (`~/bots/lite-tasks.json`) for stock T3 Code. Keeps `MEMORY.md` and hand-edited files.
+- `tools/board.mjs`: the Lite board, one JSON Lines file per project in `~/bots/board/` (`post`, `open --for`, `tail`).
+- Tests for all three, run by `tools/check.sh`.
+
+### Changed
+- Manager starter moves to Work level and hands out work to Fixer, Tester, Researcher, Bug hunter and Shipper; on Lite it posts to the board and wakes the worker with `run_scheduled_task_now`.
+- Worker starters read the board first on Lite and close tasks with a `done` post.
+- `bots-core.md` and `rules/BOTS.md`: on Lite, "Needs you" means the run's thread; §5 describes the Lite board.
+- Starter `TASK.md` files use `<KIT_DIR>/` for `dod.md` and the anti-slop skill, so prompts point at real paths.
+- `setup` Q9 offers the presets (Company recommended) and builds Lite bots. The `bots` skill gets a Lite fast path; the docs no longer say only 4 starters have a `TASK.md`.
+- README: fixed the broken Windows `copy` line for `routing.example.json`, listed Node.js 18+ as a requirement, said plainly that T3 Code is optional, showed what bots work where (alone, stock T3 Code, the fork), listed the current bot setup limits, and described a one-role fallback through a one-account pool.
 
 ## [0.9.0] - 2026-11-30
 Idea source: concepts from [agency-agents](https://github.com/msitarzewski/agency-agents), rewritten in the kit's own words (D47). Built from `docs/SPEC-v0.9-kit-upgrade.md`.

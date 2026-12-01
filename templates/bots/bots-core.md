@@ -2,7 +2,7 @@
 
 ### Size and decisions
 - Pick balanced by yourself and log it in `docs/DECISIONS.md` as "Decided on delegation" (with where to change it).
-- Decide and log instead of asking. Stop and ask the owner (Needs you) only before: merging to `main` (unless auto-merge is on), deploying, publishing or releasing, touching secrets, spending money, paid or external services, deleting anything the crew did not make, or sending anything to someone new.
+- Decide and log instead of asking. Stop and ask the owner only before: merging to `main` (unless auto-merge is on), deploying, publishing or releasing, touching secrets, spending money, paid or external services, deleting anything the crew did not make, or sending anything to someone new. Where to ask: a Needs you card in T3 Noir; on stock T3 Code (Lite), ask in this run's thread and stop. Wherever a kit file says "Needs you", Lite means the run's thread.
 - Never raise your own level, turn on full access, auto-merge or the Improver.
 
 ### Language
