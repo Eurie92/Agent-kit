@@ -14,14 +14,10 @@
 # Claude and Codex skills are symlinks, so kit edits are live. Antigravity gets copies (each with a
 # .agent-kit-copy marker file). Links or copies of skills removed from the kit are pruned.
 # Copied rules and Antigravity skills need a re-run after you edit the kit.
-# If T3 Code home ($T3CODE_HOME, or ~/.t3) or T3 Noir home ($T3NOIR_HOME, or ~/.t3noir) exists,
-# starter bot template.json files are rendered (with bots-core.md, dod.md where applicable, and
-# local/crew.json) and written to <home>/bots/templates/kit-<name>/template.json regardless of
-# --harness; missing homes are skipped.
 # Any file or copied skill it changes or removes is backed up first to ~/.agent-kit-backups/<timestamp>/.
 #
 # Runs on bash 3.2 (the macOS default) and later, with POSIX tools only
-# (awk, cksum, cmp, cp, find, ln, mktemp, readlink, tail; plus node for bot template rendering).
+# (awk, cksum, cmp, cp, find, ln, mktemp, readlink, tail).
 
 usage() {
   cat <<'EOF'
@@ -30,8 +26,7 @@ Usage: bash install/install.sh [--dry-run] [--harness LIST] [--uninstall]
   --dry-run        Show what would change. Change nothing.
   --harness LIST   Limit to some harnesses: claude, gemini, codex, comma-separated
                    (for example --harness claude,gemini). Default: all three.
-                   Starter bot templates for T3 Code and T3 Noir still run when those homes exist.
-  --uninstall      Remove the marked blocks, skill links/copies and kit-* bot template folders this script created.
+  --uninstall      Remove the marked blocks and skill links/copies this script created.
   -h, --help       Show this help.
 EOF
 }
@@ -79,18 +74,12 @@ fi
 
 KIT=$(cd "$(dirname "$0")/.." && pwd -P) || exit 1
 KIT_SKILLS="$KIT/skills"
-KIT_BOT_TEMPLATES="$KIT/templates/bots/starters"
 if [ -z "$HOME" ]; then
   echo "HOME is not set."
   exit 1
 fi
 HOME_DIR=${HOME%/}
 HOME_PHYS=$(cd "$HOME" 2>/dev/null && pwd -P) || HOME_PHYS=$HOME_DIR
-if [ -n "${T3CODE_HOME:-}" ]; then T3_HOME=$T3CODE_HOME; else T3_HOME="$HOME_DIR/.t3"; fi
-[ "$T3_HOME" = / ] || T3_HOME=${T3_HOME%/}
-if [ -n "${T3NOIR_HOME:-}" ]; then T3_NOIR_HOME=$T3NOIR_HOME; else T3_NOIR_HOME="$HOME_DIR/.t3noir"; fi
-[ "$T3_NOIR_HOME" = / ] || T3_NOIR_HOME=${T3_NOIR_HOME%/}
-RENDER_BOT_SCRIPT="$KIT/tools/render-bot-template.mjs"
 STAMP=$(date +%Y%m%d-%H%M%S)
 BACKUP_DIR="$HOME_DIR/.agent-kit-backups/$STAMP"
 n=1
@@ -390,100 +379,6 @@ set_skill_copies() {
   remove_stale_skills "$dir"
 }
 
-native_path() {
-  if command -v cygpath >/dev/null 2>&1; then
-    cygpath -m "$1"
-  else
-    printf '%s' "$1"
-  fi
-}
-
-uninstall_bot_templates_home() {
-  local dest_root="$1/bots/templates" dir
-  [ -d "$dest_root" ] || return 0
-  for dir in "$dest_root"/kit-*/; do
-    [ -d "$dir" ] || continue
-    dir=${dir%/}
-    backup_item "$dir"
-    CHANGES=$((CHANGES + 1))
-    step "remove  $dir"
-    if [ "$DRY_RUN" = 0 ]; then rm -rf -- "$dir" || die "cannot remove $dir"; fi
-  done
-  if [ "$DRY_RUN" = 0 ] && [ -d "$dest_root" ] && [ -z "$(ls -A "$dest_root")" ]; then
-    rmdir "$dest_root" || die "cannot remove $dest_root"
-  fi
-}
-
-install_bot_templates_home() {
-  local dest_root="$1/bots/templates" stage=$2 use_rendered=$3 dir name raw_src src dest_dir dest verb
-  for dir in "$KIT_BOT_TEMPLATES"/*/; do
-    [ -d "$dir" ] || continue
-    dir=${dir%/}
-    name=$(basename "$dir")
-    raw_src="$dir/template.json"
-    [ -f "$raw_src" ] || continue
-    if [ "$use_rendered" = 1 ]; then
-      src="$stage/kit-$name/template.json"
-    else
-      src="$raw_src"
-    fi
-    dest_dir="$dest_root/kit-$name"
-    dest="$dest_dir/template.json"
-    if [ -f "$dest" ] && cmp -s "$src" "$dest"; then
-      say "ok      $dest (up to date)"
-      continue
-    fi
-    if [ -e "$dest" ]; then
-      verb=update
-      backup_item "$dest"
-    else
-      verb='copy  '
-    fi
-    CHANGES=$((CHANGES + 1))
-    step "$verb  $dest <- $raw_src"
-    [ "$DRY_RUN" = 1 ] && continue
-    mkdir -p "$dest_dir" || die "cannot create $dest_dir"
-    cp "$src" "$dest" || die "cannot copy $src"
-  done
-}
-
-set_bot_templates() {
-  local h1_ok=0 h2_ok=0 h2_distinct=1 stage="$WORK/bot-templates" use_rendered=0
-  [ "$T3_NOIR_HOME" = "$T3_HOME" ] && h2_distinct=0
-  say ""
-  say "== bot templates =="
-  if [ -d "$T3_HOME" ]; then
-    h1_ok=1
-  else
-    say "skip    T3 Code not found at $T3_HOME; bot templates skipped"
-  fi
-  if [ "$h2_distinct" = 1 ]; then
-    if [ -d "$T3_NOIR_HOME" ]; then
-      h2_ok=1
-    else
-      say "skip    T3 Noir not found at $T3_NOIR_HOME; bot templates skipped"
-    fi
-  fi
-  [ "$h1_ok" = 1 ] || [ "$h2_ok" = 1 ] || return 0
-  if [ "$UNINSTALL" = 1 ]; then
-    [ "$h1_ok" = 1 ] && uninstall_bot_templates_home "$T3_HOME"
-    [ "$h2_ok" = 1 ] && uninstall_bot_templates_home "$T3_NOIR_HOME"
-    return 0
-  fi
-  [ -d "$KIT_BOT_TEMPLATES" ] || return 0
-  if command -v node >/dev/null 2>&1 && [ -f "$RENDER_BOT_SCRIPT" ]; then
-    mkdir -p "$stage" || die "cannot create $stage"
-    node "$(native_path "$RENDER_BOT_SCRIPT")" --kit "$(native_path "$KIT")" --out "$(native_path "$stage")" || die "failed to render bot templates"
-    use_rendered=1
-  elif ! command -v node >/dev/null 2>&1; then
-    warn "node not found; copying starter bot templates without rendering."
-  else
-    warn "tools/render-bot-template.mjs not found; copying starter bot templates without rendering."
-  fi
-  [ "$h1_ok" = 1 ] && install_bot_templates_home "$T3_HOME" "$stage" "$use_rendered"
-  [ "$h2_ok" = 1 ] && install_bot_templates_home "$T3_NOIR_HOME" "$stage" "$use_rendered"
-}
-
 say "Agent-kit: $KIT"
 for h in $HARNESS; do
   case $h in
@@ -508,7 +403,6 @@ for h in $HARNESS; do
     fi
   fi
 done
-set_bot_templates
 
 say ""
 if [ $CHANGES -eq 0 ]; then say 'Done. Nothing to change.'

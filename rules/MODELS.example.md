@@ -7,9 +7,9 @@ The `setup` skill copies one of the presets below into `local/MODELS.md` and fil
 | Layer | Job |
 |---|---|
 | Advisor | Second opinion on trigger cases only (GLOBAL §4). Advises; never builds. |
-| Lead | Talks to the user, designs, decides, debugs, reviews every worker result, does small work itself. |
-| Implementation | Code, tests and scripts for well-defined parts of a big build. |
-| Bulk | Test suites, lint, mass edits, reading many files, summaries. |
+| Lead | Talks to the user, designs, decides, debugs and builds. Starts workers only through the gate in GLOBAL §4. |
+| Implementation | Standalone parallel parts of a big build (the lead builds by default; parts that need the thread's context go to a fork). |
+| Bulk | Mass mechanical edits, wide reads, summaries. Long test runs go to a background shell instead. |
 | Researcher | Stack research, docs lookups, comparisons. |
 | Auditor (optional) | Reviews specs, plans and diffs. Reports only, never fixes. Ideally from a different vendor than the builder; a same-vendor auditor runs in a fresh context and says it shares the builder's blind spots. |
 | Image (optional) | Raster art (app icons, logos, illustrations, mascots, avatars) via Codex (ChatGPT sign-in). Never falls back to Claude or Gemini. |
@@ -64,7 +64,7 @@ When you have several accounts on the same host driver (for example five Antigra
 - `local/routing.json` lists them under `pools` (order, `addNew`, `cooldownHours`, `whenEmpty`), and each worker role names its pool.
 - With `addNew: true`, an account added in the host later joins the end of the pool on its own.
 - The lead runs `node tools/next-account.mjs <role> --available <driverKind:id,...>` before each delegation, and `--spent <id> <role>` when a worker fails on a limit. Spent accounts are kept in `local/account-state.json` until they reset (`cooldownHours`, default 5, or the reset time from the error), so every thread skips them.
-- `local/MODELS.md` gets an "Account pool" section with the order and these steps.
+- `local/MODELS.md` lists the pool order; the lead's steps live in `templates/briefs/README.md`, read only when starting a worker.
 
 Example (T3 Code, Gemini 4 Hydrogen workers on Antigravity accounts, then a second Claude account):
 
@@ -73,17 +73,6 @@ Example (T3 Code, Gemini 4 Hydrogen workers on Antigravity accounts, then a seco
 | 1–5 | Antigravity 1 to 5, then any new Antigravity account | Gemini 4 Hydrogen |
 | 6 | Claude Team 2 (`whenEmpty`) | Sonnet 5.5 (implementation, research), Haiku 5.5 (bulk) |
 | 7 | Main account, native subagent (`fallback`) | same Claude models |
-
-## Bots and crew
-
-| Bot or crew role | Routing role |
-|---|---|
-| Manager | lead |
-| Fixer, Improver, Bug hunter, CI fixer | implementation |
-| Tester, Saver (also Secretary), Deps, Guard, Janitor, Shipper | bulk |
-| Researcher, Client update (medium thinking for client-facing text) | researcher |
-| Reviewer | auditor (falls back to advisor) |
-| Any role needing a picture | image |
 
 ## Machine-readable copy
 `setup` also writes `local/routing.json` from the same answers, for tools that must not parse this table (T3 Code reads it to fill roles and to honor exclusions such as "no Gemini"). The two files are kept in sync: every setup change rewrites both. A starting point is `rules/routing.example.json`; the format is `schemas/routing.schema.json`, and `node tools/validate-routing.mjs` checks it.

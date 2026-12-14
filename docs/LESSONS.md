@@ -25,3 +25,9 @@ User's words: "Check mo nga thread bat parang di ginagamit si antigravity" (Engl
 What was wrong: after workers moved to Gemini 4 Hydrogen on the Antigravity pool, a running lead thread (Opus) acknowledged the change but delegated nothing. It ran full test, typecheck, lint and check runs itself (one about 25 minutes) and did build work in its own thread.
 Why it got through: GLOBAL §4 listed "full test/lint runs" as delegable, but gave no concrete trigger, so the lead kept its habit of running checks itself to get proof. The routing update was also sent as a note, not as a required behavior change.
 Fix (instruction): GLOBAL §4 now has a check before every command or read: over about 2 minutes or more than about 5 files means delegate to bulk; the lead runs only quick targeted checks. It also says running threads must be told about a routing change as a message. The running thread was steered with the same rule.
+
+## 2026-12-12 Size-based delegation made the work slower
+User's words: "IDK why my current workflow is so slow when Im using subagent rather than opus is making the plan and implementation"
+What was wrong: the build phase went to Hydrogen workers by size. Each hop cost a brief, a cold start, a review and often a revision round while the lead waited. Opus at medium effort alone finished sooner.
+Why it got through: the 2026-11-27 fix turned "may delegate" into "must delegate" for any run over 2 minutes or any read over 5 files, with no check that delegation saved time.
+Fix (instruction): GLOBAL §4 delegates through a gate (parallel, flood, fresh eyes, quota, special skill) plus the brief test; long runs go to a background shell. This replaces the 2026-11-27 fix.

@@ -17,9 +17,6 @@
   kit edits are live. Antigravity does not follow junctions in its skills folder, so it gets copies
   (each with a .agent-kit-copy marker file). Links or copies of skills removed from the kit are pruned.
   Copied rules and Antigravity skills need a re-run after you edit the kit.
-  If T3 Code home ($env:T3CODE_HOME, or ~/.t3) or T3 Noir home ($env:T3NOIR_HOME, or ~/.t3noir) exists,
-  starter bot template.json files are rendered (with bots-core.md, dod.md where applicable, and local/crew.json)
-  and written to <home>/bots/templates/kit-<name>/template.json regardless of -Harness; missing homes are skipped.
   Any file or copied skill it changes or removes is backed up first to ~/.agent-kit-backups/<timestamp>/.
 
 .PARAMETER DryRun
@@ -27,10 +24,9 @@
 
 .PARAMETER Harness
   Limit to some harnesses: claude, gemini, codex, comma-separated (for example -Harness claude,gemini). Default: all three.
-  Starter bot templates for T3 Code and T3 Noir still run when those homes exist.
 
 .PARAMETER Uninstall
-  Remove the marked blocks, skill links/copies and kit-* bot template folders this script created.
+  Remove the marked blocks and skill links/copies this script created.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File install\install.ps1 -DryRun
@@ -53,11 +49,7 @@ if ($Harness.Count -eq 0 -or $badHarness.Count -gt 0) {
 }
 $Kit = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path.TrimEnd('\')
 $KitSkillsDir = Join-Path $Kit 'skills'
-$KitBotTemplatesDir = Join-Path $Kit 'templates\bots\starters'
 $HomeDir = $env:USERPROFILE.TrimEnd('\')
-$T3Home = if (-not [string]::IsNullOrWhiteSpace($env:T3CODE_HOME)) { $env:T3CODE_HOME.Trim().TrimEnd('\', '/') } else { Join-Path $HomeDir '.t3' }
-$T3NoirHome = if (-not [string]::IsNullOrWhiteSpace($env:T3NOIR_HOME)) { $env:T3NOIR_HOME.Trim().TrimEnd('\', '/') } else { Join-Path $HomeDir '.t3noir' }
-$RenderBotScript = Join-Path $Kit 'tools\render-bot-template.mjs'
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $BackupDir = Join-Path $HomeDir ".agent-kit-backups\$Stamp"
 $Start = '<!-- agent-kit:start (managed by Agent-kit install.ps1; edits inside are overwritten) -->'
@@ -302,92 +294,6 @@ $targets = @{
   }
 }
 
-function Set-BotTemplates {
-  $t3Homes = @(@{ Label = 'T3 Code'; Path = $T3Home })
-  if ($T3NoirHome -ine $T3Home) {
-    $t3Homes += @{ Label = 'T3 Noir'; Path = $T3NoirHome }
-  }
-  Write-Host "`n== bot templates =="
-  $existingHomes = @()
-  foreach ($h in $t3Homes) {
-    if (Test-Path -LiteralPath $h.Path -PathType Container) {
-      $existingHomes += $h
-    } else {
-      Write-Host "skip    $($h.Label) not found at $($h.Path); bot templates skipped"
-    }
-  }
-  if ($existingHomes.Count -eq 0) { return }
-
-  if ($Uninstall) {
-    foreach ($h in $existingHomes) {
-      $destRoot = Join-Path $h.Path 'bots\templates'
-      if (-not (Test-Path -LiteralPath $destRoot -PathType Container)) { continue }
-      foreach ($dir in Get-ChildItem -LiteralPath $destRoot -Directory -Filter 'kit-*' | Sort-Object Name) {
-        Backup-Item $dir.FullName
-        $script:Changes++
-        Write-Step "remove  $($dir.FullName)"
-        if (-not $DryRun) { Remove-Item -LiteralPath $dir.FullName -Recurse -Force }
-      }
-      if (-not $DryRun -and (Test-Path -LiteralPath $destRoot -PathType Container)) {
-        if (@(Get-ChildItem -LiteralPath $destRoot -Force).Count -eq 0) {
-          Remove-Item -LiteralPath $destRoot -Force
-        }
-      }
-    }
-    return
-  }
-
-  if (-not (Test-Path -LiteralPath $KitBotTemplatesDir -PathType Container)) { return }
-  $starters = @(Get-ChildItem -LiteralPath $KitBotTemplatesDir -Directory | Sort-Object Name | Where-Object {
-    Test-Path -LiteralPath (Join-Path $_.FullName 'template.json') -PathType Leaf
-  })
-  if ($starters.Count -eq 0) { return }
-
-  $stageDir = $null
-  $useRendered = $false
-  try {
-    $nodeCmd = Get-Command node -ErrorAction SilentlyContinue
-    if ($nodeCmd -and (Test-Path -LiteralPath $RenderBotScript -PathType Leaf)) {
-      $stageDir = Join-Path ([IO.Path]::GetTempPath()) ("agent-kit-bots-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
-      New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
-      $renderOut = & $nodeCmd.Source $RenderBotScript --kit $Kit --out $stageDir
-      if ($LASTEXITCODE -ne 0) { throw "render-bot-template.mjs failed with exit code $LASTEXITCODE" }
-      foreach ($line in $renderOut) { if ($line) { Write-Host $line } }
-      $useRendered = $true
-    } elseif (-not $nodeCmd) {
-      Write-Warning 'node not found; copying starter bot templates without rendering.'
-    } else {
-      Write-Warning 'tools/render-bot-template.mjs not found; copying starter bot templates without rendering.'
-    }
-
-    foreach ($h in $existingHomes) {
-      $destRoot = Join-Path $h.Path 'bots\templates'
-      foreach ($dir in $starters) {
-        $rawSrc = Join-Path $dir.FullName 'template.json'
-        $src = if ($useRendered) { Join-Path $stageDir ("kit-" + $dir.Name + "\template.json") } else { $rawSrc }
-        $destDir = Join-Path $destRoot ("kit-" + $dir.Name)
-        $dest = Join-Path $destDir 'template.json'
-        if ((Test-Path -LiteralPath $dest -PathType Leaf) -and ((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash -eq (Get-FileHash -LiteralPath $src -Algorithm SHA256).Hash)) {
-          Write-Host "ok      $dest (up to date)"
-          continue
-        }
-        $exists = Test-Path -LiteralPath $dest
-        $verb = if ($exists) { 'update' } else { 'copy  ' }
-        if ($exists) { Backup-Item $dest }
-        $script:Changes++
-        Write-Step "$verb  $dest <- $rawSrc"
-        if ($DryRun) { continue }
-        New-Item -ItemType Directory -Force -Path $destDir | Out-Null
-        Copy-Item -LiteralPath $src -Destination $dest -Force
-      }
-    }
-  } finally {
-    if ($stageDir -and (Test-Path -LiteralPath $stageDir)) {
-      Remove-Item -LiteralPath $stageDir -Recurse -Force -ErrorAction SilentlyContinue
-    }
-  }
-}
-
 Write-Host "Agent-kit: $Kit"
 foreach ($h in $Harness) {
   $t = $targets[$h]
@@ -402,7 +308,6 @@ foreach ($h in $Harness) {
     }
   }
 }
-Set-BotTemplates
 
 Write-Host ''
 if ($script:Changes -eq 0) { Write-Host 'Done. Nothing to change.' }

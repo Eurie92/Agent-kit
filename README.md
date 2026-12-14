@@ -32,7 +32,7 @@ Every agent tool has its own rule files, and every thread starts from zero. Agen
 
 ## Install
 
-You need **git**, **Node.js 18+** (for the routing, crew and bot-template tools; no packages), plus Windows PowerShell 5.1+ (Windows) or bash (macOS, Linux; the macOS default bash 3.2 works). No admin rights.
+You need **git**, **Node.js 18+** (for the routing and check tools; no packages), plus Windows PowerShell 5.1+ (Windows) or bash (macOS, Linux; the macOS default bash 3.2 works). No admin rights.
 
 You do **not** need T3 Code or any fork. Rules, skills, routing and the `save`/`boot` flow work in Claude Code, Antigravity and Codex on their own. T3 Code adds worker threads on other accounts and scheduled bots (see [Bots](#bots)).
 
@@ -153,31 +153,9 @@ flowchart LR
 
 Templates live in `templates/client/`.
 
-## Bots
+## Bots (parked)
 
-Say `bot` when you want an agent that works without being asked each time: a nightly save, a review of every new pull request, a daily client update. A bot is a named agent with its own folder (`SOUL.md` who it is, `MEMORY.md` what it learned, `AGENTS.md` its rules, `bot.json`). It wakes on a schedule or a signed webhook, does one job and reports in a normal thread.
-
-| Where you run | What you get today |
-|---|---|
-| Claude Code, Codex or Antigravity alone | No bots yet. Do the job by hand or with a one-off worker and a brief card from `templates/briefs/`. |
-| Stock T3 Code (**Lite**) | A scheduled task (`schedule_task`) whose prompt loads the bot folder. No fork needed. Setup is by hand for now: copy the folder, fill the placeholders, paste the starter's `TASK.md` input. |
-| A private T3 Code fork with a Bots feature (**Full**) | A Bots page with levels, a **Needs you** inbox and **Set up from Agent-kit**, which reads `local/crew.json`. The fork is not in this kit, and any build you share must be rebranded away from "T3 Code". |
-
-- Safe defaults: owner only, Ask first, no outward action without your "yes", a kill switch you test. Every bot starts paused with schedules off.
-- **15 starters** in `templates/bots/starters/`: Manager, Reviewer, CI fixer, Bug hunter, Shipper, Saver, Janitor, Client update, Deps, Guard, Anti-slop, and the crew roles Fixer, Tester, Researcher and Improver (opt-in).
-- **Anti-slop** checks each pull request for AI slop with `tools/slop-scan.mjs` (no dependencies, runs nothing from the repo, so it is safe on a fork pull request), installed project tools on trusted pull requests, and one read with the `anti-slop` checklists. It keeps one comment per pull request.
-- **Improver** (opt-in) makes one small change per try. `tools/improver.mjs` runs the score from the project's approved `improver.json` (schema `schemas/improver.schema.json`) and keeps the change only if the score got better and the full tests pass; otherwise it undoes it.
-- **Set it all up at once (Full only).** `setup` asks which bots each project wants and writes git-ignored `local/crew.json`; the installer renders the templates into `~/.t3` and `~/.t3noir`. Only the fork reads them; stock T3 Code ignores both.
-- **Work like a team.** `rules/BOTS.md` holds the stages with owners and gates, one Definition of Done, bot manners (quiet when green, one comment per PR) and crew rules.
-
-**Rosters.** `setup` offers three presets per project: **Company** (13 bots, recommended: Manager, Saver, Fixer, Tester, Reviewer, Researcher, Guard, Deps, Anti-slop, CI fixer, Bug hunter, Janitor, Shipper; Client update for client work), **Starter** (Saver, Reviewer, Guard, Deps, Anti-slop) or **Custom**. On stock T3 Code, `setup` builds every bot folder and paused scheduled task for you after one "yes" (`tools/crew-preset.mjs`, `tools/lite-bots.mjs`). The Manager hands out work through a shared board file (`tools/board.mjs`) and wakes the worker; workers have no timer of their own.
-
-**Known limits:**
-- "Needs you" is the fork's inbox. On Lite a bot asks in its own run thread.
-- Board writes from two bots at the same moment are not locked (each post is one small append; at most 3 bots run at once).
-- Company adds about 20 scheduled tasks per project to stock T3 Code's task list.
-
-See `skills/bots/SKILL.md`.
+Bots and the crew were parked in v0.11 to keep the kit light. They live at tag `v0.10.0` (the `bots` skill, `rules/BOTS.md`, `templates/bots/` and their tools) and can come back when needed.
 
 ## Images
 
@@ -196,32 +174,33 @@ flowchart LR
 ```
 
 - **Rules** (`rules/GLOBAL.md` + your `local/` files) load in every thread, so they stay short.
-- **Skills** load only when a task needs them: `setup`, `kickoff`, `client`, `feature`, `handoff`, `ship`, `audit`, `playbooks`, `standards`, `bots`, `anti-slop`.
+- **Skills** load only when a task needs them: `setup`, `kickoff`, `client`, `feature`, `handoff`, `ship`, `audit`, `playbooks`, `standards`, `anti-slop`.
 - **Project facts** live in each project's `AGENTS.md` and `docs/` (templates in `templates/project/`).
 
-**Model layers.** Pick a preset in `rules/MODELS.example.md`; yours lives in `local/MODELS.md`, with a machine-readable copy in `local/routing.json` (see [Routing file for tools](#routing-file-for-tools)). A lead model works in your thread and does small jobs itself. It hands parallel, bulk or research work to cheaper workers, asks an advisor model on rare hard calls, and can send high-stakes work to an optional outside auditor.
+**Model layers.** Pick a preset in `rules/MODELS.example.md`; yours lives in `local/MODELS.md`, with a machine-readable copy in `local/routing.json` (see [Routing file for tools](#routing-file-for-tools)). A lead model works in your thread and builds. It starts workers only when they save time (parallel parts, wide reads, research), asks an advisor model on rare hard calls, and can send high-stakes work to an optional outside auditor.
 
-**Orchestration.** The lead model is the orchestrator. It talks to you, splits the work, hands parts to worker threads, and reviews every result before it is used. There is no separate orchestrator program; it is the rules plus your harness:
+**Orchestration.** The lead model is the orchestrator and the main builder. It talks to you, does the work, starts workers only through a gate, and reviews every result before it is used. There is no separate orchestrator program; it is the rules plus your harness:
 
 ```mermaid
 flowchart LR
   U["You"] <--> L["Lead (orchestrator)<br/>your thread"]
-  L -- "brief" --> W1["Implementation worker"]
-  L -- "brief" --> W2["Bulk worker<br/>tests · lint · mass reads"]
+  L -- "same context" --> F["Fork<br/>parallel part"]
+  L -- "brief" --> W1["Implementation worker<br/>standalone parallel part"]
+  L -- "brief" --> W2["Bulk worker<br/>mass edits · wide reads"]
   L -- "brief" --> W3["Researcher"]
   L -. "hard call" .-> A["Advisor"]
   L -. "gate" .-> AU["Auditor (optional)"]
-  W1 & W2 & W3 -- "pass/fail · errors · files" --> L
+  F & W1 & W2 & W3 -- "pass/fail · errors · files" --> L
 ```
 
-1. `rules/GLOBAL.md` §4 says when to delegate: independent parts that can run in parallel, research beyond a couple of searches, full test or lint runs, reading more than about 5 files, and audits at gates. Small work stays with the lead.
+1. `rules/GLOBAL.md` §4 is the gate. A worker starts only for parallel parts (separate files, about 10 minutes or more each, at most 5), a flood (about 20+ files or many web pages), fresh eyes (advisor, auditor), quota, or images, and only when writing the brief is cheaper than doing the job. Long test runs go to a background shell. Everything else stays with the lead. Why: in a 2026 benchmark, Opus at medium effort alone matched a team's quality at less than half the cost and in less time ([Vals AI](https://www.vals.ai/blogs/multi-agent-vibe-code-bench)); details in `docs/AUDIT-v0.11-dynamic-delegation.md`.
 2. `local/MODELS.md` says which model does each layer and on which account (`local/routing.json` says the same to tools).
-3. The harness runs the workers. **In T3 Code** the lead calls `delegate_task`, which opens a child thread on any provider or account you set up (for example `providerInstanceId: "claudeTeam2"` for a second Claude account), runs independent jobs in parallel and returns each result to the lead. **In Claude Code alone** it uses native subagents. Each worker gets a written brief, does one job, and returns pass or fail, errors and files touched. Brief cards for each worker job are in `templates/briefs/`. Every check in a report gets a status word: `PASS`, `FAIL`, `HOLD`, `NOT TESTED` or `NOT DETERMINED`; a check that did not run never reads as a pass.
-4. The lead reviews every worker result. Weak results go back or up one layer (GLOBAL §4), never straight to you.
+3. The harness runs the workers. **In T3 Code** the lead calls `delegate_task`, which opens a child thread on any provider or account you set up (for example `providerInstanceId: "claudeTeam2"` for a second Claude account), runs independent jobs in parallel and returns each result to the lead. **In Claude Code alone** it uses native subagents. Each worker gets a written brief, does one job, and returns pass or fail, errors and files touched. Brief cards for each worker job, and the account-switch steps, are in `templates/briefs/` (read only when a worker starts). Every check in a report gets a status word: `PASS`, `FAIL`, `HOLD`, `NOT TESTED` or `NOT DETERMINED`; a check that did not run never reads as a pass.
+4. The lead reviews every worker result in proportion (diff and tests for mechanical work, a full read for logic). A part that fails review once comes back to the lead.
 
 Headless runs (`claude -p`, scripts) have no T3 tools, so they fall back to native subagents or do the work in one thread.
 
-Orchestration is for big work. On a build a strong lead finishes in under about 15 minutes, the lead keeps everything itself, by design: a worker costs a brief and a review.
+Orchestration is for big work that splits cleanly. Every worker costs a brief, a cold start and a review, so the lead keeps sequential work itself.
 
 ### Routing file for tools
 
@@ -262,13 +241,12 @@ T3 Code runs Antigravity with a private Gemini home and links in only the skills
 ```text
 INSTALL.md              instructions for an agent installing the kit
 rules/
-  GLOBAL.md             always-on rules for every project and tool
+  GLOBAL.md             always-on rules for every project and tool (kept under 6 KB)
+  DONE.md               Definition of Done, read by feature and ship
   MODELS.example.md     model layers and routing presets
   routing.example.json  example of local/routing.json
 schemas/
   routing.schema.json   JSON Schema for local/routing.json
-  crew.schema.json      JSON Schema for local/crew.json
-  improver.schema.json  JSON Schema for a project's improver.json
 local/                  your settings, git-ignored (written by setup)
 skills/
   setup/                interview → local/ → install → verify
@@ -280,22 +258,19 @@ skills/
   audit/                outside review by another vendor's model
   playbooks/            per project type: web, bot, extension, app, ...
   standards/            proven standards per field, cited in specs
-  bots/                 named agents on a schedule or webhook (Lite and Full)
   anti-slop/            slop checklists for code, UI and writing
 templates/project/      AGENTS.md + docs (STATE, SPEC, PLAN, DECISIONS, LESSONS, RESEARCH)
 templates/client/       BRIEF, PROPOSAL, QA, UAT, HANDOVER for client work
-templates/bots/         SOUL, MEMORY, AGENTS, bot.json + 15 starter bots
-templates/briefs/       brief cards for workers: research, implementation, bulk, review, audit
+templates/briefs/       brief cards for workers and the account-switch steps
 install/                install.ps1, install.sh and their tests
 tools/check.sh          repo checks (also run by CI)
 tools/check-markdown.mjs     code fences and relative links in Markdown (and its test)
 tools/check-frontmatter.mjs  skill frontmatter (and its test)
-tools/check-templates.mjs    starter and brief structure, template souls in sync (and its test)
+tools/check-templates.mjs    brief card structure (and its test)
 tools/validate-routing.mjs   checks routing JSON against the schema (and its test)
 tools/next-account.mjs       picks a worker's account from a pool, skips spent ones (and its test)
-tools/improver.mjs           Improver keep-or-undo by score: baseline, try, status (and its test)
 tools/slop-scan.mjs          slop scan of added lines in a diff (and its test)
-docs/                   this kit's own spec, plan, decisions and lessons
+docs/                   this kit's own spec, plan, decisions and lessons (old specs in docs/archive/)
 ```
 </details>
 
