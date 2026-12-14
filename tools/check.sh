@@ -2,7 +2,7 @@
 # Repo checks for contributors and CI. Run from anywhere: bash tools/check.sh
 # Checks: skill front matter (bash + strict node check), nothing tracked under local/,
 # ASCII-only PowerShell files, shell syntax, Markdown code fences and relative links,
-# starter/brief templates, routing/bot-template/crew/improver JSON, and tool tests (needs node).
+# brief templates, routing JSON, and tool tests (needs node).
 cd "$(dirname "$0")/.." || exit 1
 FAILS=0
 fail() { echo "FAIL $*"; FAILS=$((FAILS + 1)); }
@@ -35,8 +35,8 @@ for f in $(git ls-files '*.sh'); do
   bash -n "$f" 2>/dev/null || fail "$f has a bash syntax error (run: bash -n $f)"
 done
 
-# 5. Markdown fences & relative links, skill front matter, starter/brief templates,
-#    routing/crew/improver schemas, and tool tests (needs node).
+# 5. Markdown fences & relative links, skill front matter, brief templates,
+#    routing schema, and tool tests (needs node).
 if command -v node >/dev/null 2>&1; then
   node tools/check-markdown.mjs || fail "markdown fence or link check failed"
   node tools/test-check-markdown.mjs >/dev/null || fail "tools/test-check-markdown.mjs failed (run it to see why)"
@@ -47,20 +47,9 @@ if command -v node >/dev/null 2>&1; then
   node tools/validate-routing.mjs || fail "routing file(s) do not match schemas/routing.schema.json"
   node tools/test-validate-routing.mjs >/dev/null || fail "tools/test-validate-routing.mjs failed (run it to see why)"
   node tools/test-next-account.mjs >/dev/null || fail "tools/test-next-account.mjs failed (run it to see why)"
-  node tools/validate-bot-templates.mjs || fail "bot template(s) under templates/bots/starters failed validation"
-  node tools/test-validate-bot-templates.mjs >/dev/null || fail "tools/test-validate-bot-templates.mjs failed (run it to see why)"
-  node tools/validate-crew.mjs || fail "crew file(s) do not match schemas/crew.schema.json"
-  node tools/test-validate-crew.mjs >/dev/null || fail "tools/test-validate-crew.mjs failed (run it to see why)"
-  node tools/test-render-bot-template.mjs >/dev/null || fail "tools/test-render-bot-template.mjs failed (run it to see why)"
-  node tools/validate-improver.mjs rules/improver.example.json || fail "rules/improver.example.json does not match schemas/improver.schema.json"
-  node tools/test-validate-improver.mjs >/dev/null || fail "tools/test-validate-improver.mjs failed (run it to see why)"
-  node tools/test-improver.mjs >/dev/null || fail "tools/test-improver.mjs failed (run it to see why)"
   node tools/test-slop-scan.mjs >/dev/null || fail "tools/test-slop-scan.mjs failed (run it to see why)"
-  node tools/test-board.mjs >/dev/null || fail "tools/test-board.mjs failed (run it to see why)"
-  node tools/test-crew-preset.mjs >/dev/null || fail "tools/test-crew-preset.mjs failed (run it to see why)"
-  node tools/test-lite-bots.mjs >/dev/null || fail "tools/test-lite-bots.mjs failed (run it to see why)"
 else
-  echo "note: node not found, skipping markdown fence and link, strict frontmatter, template, routing, bot template, crew, improver and slop-scan checks and all tool tests (install Node 18+ to run them)"
+  echo "note: node not found, skipping markdown fence and link, strict frontmatter, template, routing and slop-scan checks and all tool tests (install Node 18+ to run them)"
 fi
 
 if [ "$FAILS" -eq 0 ]; then echo "check.sh: all checks passed"; exit 0; fi

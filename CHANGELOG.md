@@ -3,7 +3,25 @@
 All notable changes to this kit. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
-Built from `docs/SPEC-v0.10-bot-company.md` (Balanced).
+Built from `docs/AUDIT-v0.11-dynamic-delegation.md` (Balanced). The lead builds; workers start only when they save time. The kit loads less text.
+
+### Changed
+- GLOBAL §4: delegation through a gate (parallel, flood, fresh eyes, quota, images) and a brief test instead of size triggers. Long test and build runs go to a background shell in the lead's thread. Forks for parallel parts that need the thread's context; a read-only explore agent for codebase sweeps.
+- `rules/GLOBAL.md` trimmed from 10.0 KB to under 6 KB. Account-switch steps and worker rules moved to `templates/briefs/README.md` (read only when starting a worker); the lesson entry format moved to the `handoff` skill.
+- `rules/MODELS.example.md`: the lead builds by default; implementation is for standalone parallel parts; bulk no longer takes test runs.
+- Skills: `feature`, `ship` and `client` stop delegating long runs by size; `handoff` boot reads only Open decisions; `setup` writes a short `local/MODELS.md` and no longer asks about bots. Shorter `setup` and `anti-slop` descriptions.
+- `tools/check-templates.mjs` checks brief cards only.
+
+### Added
+- `rules/DONE.md`: the Definition of Done on its own, used by `feature` and `ship`.
+
+### Removed
+- Bots and crew, parked at tag `v0.10.0`: the `bots` skill, `rules/BOTS.md`, `templates/bots/`, crew and improver examples and schemas, `tools/` board, crew-preset, lite-bots, improver, render-bot-template and the bot, crew and improver validators with their tests, bot template install in both installers, setup Q9 and GLOBAL §13.
+- A PowerShell cache file committed by mistake under `Microsoft/` (now git-ignored).
+- Old specs and the finished v0.10 plan moved to `docs/archive/`.
+
+## [0.10.0] - 2026-12-01
+Built from `docs/archive/SPEC-v0.10-bot-company.md` (Balanced). Last release with bots and crew.
 
 ### Added
 - Bot presets: `tools/crew-preset.mjs` builds `crew.json` for Starter (5), Company (13, with the crew entry) or Custom. `--client` adds Client update.

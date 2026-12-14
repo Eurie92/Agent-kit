@@ -51,7 +51,7 @@ Use the `feature` flow per feature, in plan order. Deploy every merged feature t
 ## 6. QA check (before the client sees it)
 Our overall check that the product is complete and good enough to show. Run it on staging, on the exact version the client will test.
 1. Fill `docs/client/QA.md` from the template: scope (every acceptance criterion and every proposal item), automated checks, look and feel, devices and browsers, speed and SEO (websites), accessibility, forms, data and security. Each row gets proof: command output, a screenshot or a test name.
-2. Delegate the long parts (full test run, Lighthouse, screenshots of every screen, link check) to Bulk. The lead reviews every result and every screenshot.
+2. Run the long parts (full test run, Lighthouse, link check) in a background shell. Screenshots of many screens may go to one bulk worker (GLOBAL §4). The lead reviews every result and every screenshot.
 3. Money, logins or personal data: run `audit` on this release candidate now, not only at ship.
 4. Fix every Fail and re-check its row. Ready for UAT means zero open Fails; anything accepted as a known limit is listed for the client.
 5. Show the user the summary (pass and fail counts, known limits, staging link). Only after the user's OK do the staging link and `UAT.md` go to the client.

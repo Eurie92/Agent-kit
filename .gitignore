@@ -5,3 +5,6 @@ Thumbs.db
 
 # Personal settings written by the setup skill
 local/
+
+# Stray PowerShell cache from installer runs
+Microsoft/

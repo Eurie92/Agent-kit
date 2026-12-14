@@ -16,13 +16,26 @@ Threads carry no memory between each other. Files do. `docs/STATE.md` is the bri
 
 ## boot
 1. If "Global rules (Agent-kit)" is not in your context, read `~/Desktop/Agent-kit/rules/GLOBAL.md`, `~/Desktop/Agent-kit/local/MODELS.md` and `~/Desktop/Agent-kit/local/PREFS.md` first and follow them. (Antigravity inside T3 Code loads no rule files on its own.) If the `local/` files are missing, say the kit is not set up and offer the `setup` skill.
-2. Read, in order: `AGENTS.md`, `docs/STATE.md`, headings of `docs/DECISIONS.md`, open tasks in `docs/PLAN.md`. Nothing else yet.
+2. Read, in order: `AGENTS.md`, `docs/STATE.md`, the Open rows of `docs/DECISIONS.md` (`grep Open docs/DECISIONS.md`), open tasks in `docs/PLAN.md`. Nothing else yet. Before changing an area, grep DECISIONS for it so a Locked row is never broken.
 3. Run `git status` and `git log --oneline -5` to check STATE matches reality. Flag any mismatch, including DECISIONS entries that contradict STATE. A docs-only save commit on top of the "Last commit" in STATE is expected, not a mismatch.
 4. Reply in 5 lines max: where we are, what is next, any blocker, then ask what to do.
 5. Do not read old threads unless the user gives a link and the files miss something.
-6. Optional, when the project is new to this thread and the task touches code: build a read-only codebase map in three levels and keep it in your context, not in a file. Level 1: top-level folders, one line each. Level 2: the modules or packages the task touches, with their entry points. Level 3: only the files the task will change, with the functions that matter. Read file headers and exports, not whole files. If the map would need more than about 5 files read, delegate it (GLOBAL §4).
+6. Optional, when the project is new to this thread and the task touches code: build a read-only codebase map in three levels and keep it in your context, not in a file. Level 1: top-level folders, one line each. Level 2: the modules or packages the task touches, with their entry points. Level 3: only the files the task will change, with the functions that matter. Read file headers and exports, not whole files. If the map needs a wide read (about 20+ files), use a read-only explore agent (GLOBAL §4).
 
 If `docs/STATE.md` is missing: say so, build it from `git log`, the code and the docs, then show it to the user.
+
+## lesson
+When GLOBAL §10 says to log a lesson, append to `docs/LESSONS.md`:
+
+```markdown
+## <YYYY-MM-DD> <short title>
+User's words: "<exact words; add an English translation if in another language; if not recorded, say so, never reconstruct>"
+What was wrong: <one or two lines>
+Why it got through: <the gap in rules or steps>
+Fix (instruction | required step | check): <what changed and where>
+```
+
+A lesson that applies to every project is proposed for the kit's `rules/GLOBAL.md`.
 
 ## STATE.md template
 

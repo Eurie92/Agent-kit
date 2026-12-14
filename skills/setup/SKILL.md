@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Install Agent-kit for a user, or change their setup. Interviews them one question at a time, writes local/MODELS.md, local/routing.json, local/PREFS.md and optionally local/crew.json, runs the installer and verifies. Use when the user says "setup", "set up Agent-kit", "install Agent-kit", or wants to change their models, auditor, chat style, image route or bots.
+description: Install Agent-kit or change a user's setup. Interviews one question at a time, writes local/MODELS.md, local/routing.json and local/PREFS.md, runs the installer and verifies. Use on "setup", "install Agent-kit", or to change models, auditor, chat style or image route.
 ---
 
 # Setup
@@ -50,17 +50,6 @@ Show one short list, or say "no clashes" in one line.
    - no: the lead leaves marked placeholders instead.
 
    With yes, check `codex login status`; if it fails, ask the user to run `codex logout` then `codex login` themselves. Then make sure the image tool is on: `codex features list` shows `image_generation`; if it is off, `codex features enable image_generation`.
-9. **Bots (optional, T3 Code or T3 Noir).** For each project path: which bots? Offer three presets:
-   - **Company** (13, recommended): Manager, Saver, Fixer, Tester, Reviewer, Researcher, Guard, Deps, Anti-slop, CI fixer, Bug hunter, Janitor, Shipper, plus the crew entry. Add Client update for a client project. Workers (Fixer, Tester, Researcher, Bug hunter, Shipper) have no timer; the Manager hands them work.
-   - **Starter** (5): Saver, Reviewer, Guard, Deps, Anti-slop.
-   - **Custom**: any of the 15 starters.
-
-   Build the file with `node tools/crew-preset.mjs --preset <company|starter|custom> --project <path> [--client] [--bots a,b] [--merge local/crew.json]`. Default times come from `skills/bots/SKILL.md`.
-
-   On stock T3 Code (no Bots page), build the bots too: run `node tools/lite-bots.mjs --crew local/crew.json --dry-run`, show the folder list and the task list from `~/bots/lite-tasks.json`, and after one "yes" run it without `--dry-run`. Then get each `projectId` with `t3_project_list`, skip titles that `list_scheduled_tasks` already shows, and call `schedule_task` for each task with `enabled: false`. In T3 Noir, the owner clicks **Set up from Agent-kit** instead. Ask separately, and record a yes only when given, for: Improver on, `fullAccess`, `autoMerge`. If the owner turns the Improver on, ask which one score it should raise for that project (for example bundle size, Lighthouse score, test run time), then write `improver.json` in the project root from `rules/improver.example.json` (schema `schemas/improver.schema.json`), show it, and set its `approved` date only after the owner says yes. Check it with `node tools/validate-improver.mjs improver.json`. Every bot starts paused.
-
-   With Guard, offer to install the free scanners it uses (`gitleaks`, `osv-scanner`); never install without a yes. A missing scanner is reported as skipped, never as a pass.
-
 If you cannot ask interactively (for example, a headless run), stop and ask for all the answers in one message.
 
 ## 4. Confirm
@@ -75,15 +64,13 @@ Show, then wait for "yes":
 - **`local/MODELS.md`.** Start from the chosen preset in `rules/MODELS.example.md`. Include:
   - a table with Layer, Job, Model and Runs on;
   - a "Lead effort" section;
-  - the host notes that apply, for example the T3 `delegate_task` settings per provider;
-  - with an account pool, an "Account pool" section: the account order, what comes after the pool, and the lead's steps (`next-account.mjs` before each delegation, `--spent` on a limit error). Copy the steps from `rules/MODELS.example.md`.
+  - with an account pool, the pool order and what comes after it in one short paragraph. The steps and host notes stay in `templates/briefs/README.md`; do not copy them. Keep the file under about 2 KB: it loads in every session.
 
   With one account, workers share it, so leave out the Fallback row. With no auditor, write "none" in the Auditor row: `audit` then offers a fresh-context review by the advisor.
 - **`local/routing.json`.** The same routing, machine-readable, so hosts such as T3 Code do not parse the Markdown table. Build it from the same answers and write it in the same step as `MODELS.md`. Format below.
 - **Keep the two in sync.** Every later setup change rewrites both files from the new answers. If you edit one by hand for any reason, update the other in the same change. Never leave them different.
 - **`local/PREFS.md`.** Use the format below.
 - **Image role.** With a yes on Q8, add to `roles` in `routing.json`: `"image": { "provider": "codex", "model": "<id from orchestrator_capabilities>", "runsOn": "Child thread, Codex (ChatGPT sign-in)", "providerInstanceId": "codex", "noFallback": true }`, and an "Image" row in `MODELS.md`.
-- **`local/crew.json`.** With answers to Q9, build it from `rules/crew.example.json` (schema `schemas/crew.schema.json`). Projects by path; no secrets, tokens or Who can ask lists.
 - Create `local/` if it is missing. Never commit it.
 
 ## 6. Install
@@ -91,10 +78,8 @@ Show, then wait for "yes":
 - **Windows.** From the kit folder, run `powershell -ExecutionPolicy Bypass -File install\install.ps1 -DryRun -Harness <list>`.
 - **macOS or Linux.** From the kit folder, run `bash install/install.sh --dry-run --harness <list>`.
 - Show the output, then run it again without the dry-run option. Paste both outputs.
-- The installer also renders the kit bot templates (using `local/crew.json` when it exists) into `~/.t3` and `~/.t3noir`, each only if it exists. In T3 Noir, the user then clicks **Set up from Agent-kit** on the Bots page; every bot starts paused.
 
 ## 7. Verify
-- With a crew file, run `node tools/validate-crew.mjs` and paste the output; it must say `ok`.
 - From the kit folder, run `node tools/validate-routing.mjs` and paste the output. It must say `ok` for `local/routing.json`. With pools, also run `node tools/next-account.mjs --status` and paste it. If `node` is not installed, say so and skip this check.
 - Ask the user to open a new thread and say `boot`. Or start a fresh child thread, ask it for its routing and chat style, and paste the answer. If neither is possible, check that the rule files now contain the `local/` text or imports.
 - Reply with:
