@@ -64,3 +64,4 @@ Kinds: Locked (by user), Delegated (by agent), Open. Made 2026-11-23 during kit 
 | D58 | Planning effort stays xhigh for every spec (D13 unchanged). | Locked by you (2026-12-14) |
 | D59 | Gate thresholds: at most 5 parallel workers, parts of about 10 minutes or more, a flood is about 20+ files; a part that fails review once returns to the lead. Change them in GLOBAL §4. | Decided on delegation |
 | D60 | `boot` reads only the Open rows of DECISIONS and greps for an area before changing it, so the whole table is not loaded each boot. | Decided on delegation |
+| D61 | Speed rules after a 21-day usage audit: related tests while building, full suite once before the PR, background runs with a time limit, new thread after the second auto-compact. Evidence: 131 full-suite runs, 128 of about 8,300 shell commands in the background, 291 auto-compacts. | Locked by you (2026-12-24, "proceed to do all") |

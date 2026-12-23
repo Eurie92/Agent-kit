@@ -27,7 +27,7 @@ Apply in every project and harness. Project `AGENTS.md` wins over these; `local/
   - **Fresh eyes:** advisor or auditor triggers below.
   - **Quota:** the lead's account is near its limit.
   - **Special skill:** images.
-- If the brief would take as long as the job, do the job. Long test or build runs go to a background shell, not a worker. Size alone is not a reason.
+- If the brief would take as long as the job, do the job. Test, build or install runs over about 1 minute go to a background shell with a time limit (10 minutes unless the project says otherwise), not a worker; keep working meanwhile. Size alone is not a reason.
 - Runners: parallel code that needs this thread's decisions → fork; standalone parallel code → the implementation role; codebase sweeps → a read-only explore agent; web research and mass edits → the researcher and bulk roles. Agent teams: not used.
 - Workers get a written brief (`templates/briefs/`), do one job and return pass/fail, errors and files touched. One line to the user on what you delegated and why.
 - Review in proportion: diff stat and tests for mechanical work, a full read for logic. A part that fails review once comes back to the lead.
@@ -39,6 +39,7 @@ Apply in every project and harness. Project `AGENTS.md` wins over these; `local/
 - Bug: failing test first, fix, show it passing.
 - Feature: Given/When/Then criteria in the spec; their tests pass before "done".
 - Tiny or visual tweak: screenshot or run output instead.
+- While building, run only the tests for the files you changed. Run the full suite once, before the PR; again only if code changed after it, and then only when the change could affect other areas.
 
 ## 6. Proof before done
 - Paste the real command output. A claim without output does not count.
@@ -64,7 +65,7 @@ Apply in every project and harness. Project `AGENTS.md` wins over these; `local/
 - Lightest fix: corrected instruction, then required step, then check. Ask before building tooling from a correction. Max 12 rules per project.
 
 ## 11. Handoff
-- "save" before ending a session and after two auto-compacts. New threads start with "boot" from files. Read another thread only when the user links it.
+- "save" before ending a session. After the second auto-compact, finish the current step, "save", tell the user to open a new thread with "boot", and start no new task in the old one. New threads start with "boot" from files. Read another thread only when the user links it.
 
 ## 12. Skills and standards
 - Load a skill only when the task needs it.
