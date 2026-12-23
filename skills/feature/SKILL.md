@@ -11,7 +11,7 @@ description: Flow for a non-trivial feature in an existing project (more than a 
 4. **Spec section.** Append a section to `docs/SPEC.md` (or create it): Part A plain-language (what changes for the user, scope, risks, how "done" is judged) and acceptance criteria as Given/When/Then; Part B technical notes, including a failure-mode table (below). Show Part A and stop: build nothing until the user approves it. "Done" means the Definition of Done in Agent-kit `rules/DONE.md`, plus the project's own items in `AGENTS.md`.
 5. **Plan.** Add tasks to `docs/PLAN.md`, each with its verify step. Check them against the spec. Mark parts that can run in parallel (separate files, no shared open decision); only those may go to workers (GLOBAL §4 gate).
 6. **Build.** On a feature branch: if you are on main/master, create `feat/<short-name>` first (unless `AGENTS.md` says otherwise). Build it yourself within the approved scope; start workers only for the parallel parts marked in the plan. Tests for each Given/When/Then.
-7. **Verify.** Run tests, lint, build (long runs in a background shell). Paste the output. For UI, include a screenshot. Then run the `anti-slop` quick check on your own diff (skills/anti-slop) and fix every Block finding before you open a pull request.
+7. **Verify.** Run the full suite once, plus lint and build, in a background shell with a time limit (GLOBAL §4); during step 6 run only the related tests. Paste the output. For UI, include a screenshot. Then run the `anti-slop` quick check on your own diff (skills/anti-slop) and fix every Block finding before you open a pull request.
 8. **Wrap.** Commit and push to the feature branch. Update `docs/STATE.md` (`handoff` save). Report outcome and remaining limits.
 
 ## Failure modes

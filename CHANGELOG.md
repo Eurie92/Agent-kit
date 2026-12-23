@@ -11,6 +11,7 @@ Built from `docs/AUDIT-v0.11-dynamic-delegation.md` (Balanced). The lead builds;
 - `rules/MODELS.example.md`: the lead builds by default; implementation is for standalone parallel parts; bulk no longer takes test runs.
 - Skills: `feature`, `ship` and `client` stop delegating long runs by size; `handoff` boot reads only Open decisions; `setup` writes a short `local/MODELS.md` and no longer asks about bots. Shorter `setup` and `anti-slop` descriptions.
 - `tools/check-templates.mjs` checks brief cards only.
+- Speed rules from a 21-day usage audit: related tests while building and the full suite once before the PR (GLOBAL §5, `rules/DONE.md`, `feature`); runs over about 1 minute go to a background shell with a time limit (GLOBAL §4); a thread stops taking new tasks after its second auto-compact (GLOBAL §11).
 
 ### Added
 - `rules/DONE.md`: the Definition of Done on its own, used by `feature` and `ship`.
